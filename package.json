@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:quote": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-quote.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
