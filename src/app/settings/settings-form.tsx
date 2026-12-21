@@ -88,21 +88,25 @@ export function SettingsForm({ contractor }: { contractor: Contractor }) {
         logo_url = bucket.getPublicUrl(path).data.publicUrl;
       }
 
-      const { data, error } = await supabase
+      // Do not ask for the saved row back: Supabase refuses that, because the
+      // contractor rates are private. The count confirms that it was saved.
+      const { error, count } = await supabase
         .from("contractors")
-        .update({
-          name,
-          logo_url,
-          primary_colour: form.primary_colour,
-          secondary_colour: form.secondary_colour,
-          languages: form.languages,
-        })
-        .eq("slug", form.slug)
-        .select("name, slug, logo_url, primary_colour, secondary_colour, languages")
-        .single();
+        .update(
+          {
+            name,
+            logo_url,
+            primary_colour: form.primary_colour,
+            secondary_colour: form.secondary_colour,
+            languages: form.languages,
+          },
+          { count: "exact" },
+        )
+        .eq("slug", form.slug);
       if (error) throw error;
+      if (count !== 1) throw new Error("No contractor was updated");
 
-      setForm(data);
+      setForm({ ...form, name, logo_url });
       setNewLogo(undefined);
       setMessage({ text: "Cambios guardados." });
     } catch (error) {
