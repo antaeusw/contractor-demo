@@ -1,8 +1,8 @@
 import { cache } from "react";
 import { supabase } from "./supabase";
 
-// The only contractor until there is a login.
-export const DEMO_SLUG = "reformas-demo";
+export const LANGUAGE_CODES = ["es", "en", "de", "sv", "fi", "fr"] as const;
+export type Language = (typeof LANGUAGE_CODES)[number];
 
 export type Contractor = {
   name: string;

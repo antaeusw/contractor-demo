@@ -1,32 +1,19 @@
-import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getContractor, iconUrl, initials, textOn } from "@/lib/contractor";
+import { brandMetadata, brandViewport } from "@/lib/brand-metadata";
+import { getContractor, initials, textOn } from "@/lib/contractor";
+import { pickLanguage, REQUEST_TEXTS } from "@/lib/request-texts";
 
 // Wait for the contractor's brand, so nothing unbranded is ever shown.
 export const instant = false;
 
-export async function generateMetadata({
-  params,
-}: PageProps<"/c/[slug]">): Promise<Metadata> {
-  const contractor = await getContractor((await params).slug);
-  if (!contractor) notFound();
-
-  return {
-    title: contractor.name,
-    manifest: `/c/${contractor.slug}/manifest.webmanifest`,
-    icons: {
-      icon: { url: iconUrl(contractor, 192), type: "image/png", sizes: "192x192" },
-      apple: { url: iconUrl(contractor, 180), sizes: "180x180" },
-    },
-    appleWebApp: { capable: true, title: contractor.name },
-  };
+export async function generateMetadata({ params }: PageProps<"/c/[slug]">) {
+  return brandMetadata((await params).slug);
 }
 
-export async function generateViewport({
-  params,
-}: PageProps<"/c/[slug]">): Promise<Viewport> {
-  const contractor = await getContractor((await params).slug);
-  return { themeColor: contractor?.primary_colour };
+export async function generateViewport({ params }: PageProps<"/c/[slug]">) {
+  return brandViewport((await params).slug);
 }
 
 export default async function CustomerHomePage({ params }: PageProps<"/c/[slug]">) {
@@ -34,6 +21,7 @@ export default async function CustomerHomePage({ params }: PageProps<"/c/[slug]"
   if (!contractor) notFound();
 
   const { name, logo_url, primary_colour, secondary_colour } = contractor;
+  const language = pickLanguage((await headers()).get("accept-language"), contractor.languages);
 
   return (
     <main
@@ -65,6 +53,15 @@ export default async function CustomerHomePage({ params }: PageProps<"/c/[slug]"
         className="h-2 w-24 rounded-full"
         style={{ backgroundColor: secondary_colour }}
       />
+      <Link
+        href={`/c/${contractor.slug}/solicitud`}
+        prefetch={false}
+        lang={language}
+        className="rounded-xl px-8 py-4 text-lg font-semibold"
+        style={{ backgroundColor: secondary_colour, color: textOn(secondary_colour) }}
+      >
+        {REQUEST_TEXTS[language].cta}
+      </Link>
     </main>
   );
 }

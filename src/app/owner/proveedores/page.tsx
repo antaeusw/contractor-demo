@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireOwner } from "@/lib/owner-auth";
+import { getOwnerContractor } from "@/lib/owner-auth";
 import { showPercent } from "@/lib/prices";
-import { getOwnerContractor } from "@/lib/supabase-admin";
 import { listSuppliers } from "@/lib/suppliers";
 
 export const metadata: Metadata = { title: "Proveedores", robots: { index: false } };
 export const instant = false;
 
 export default async function SuppliersPage() {
-  await requireOwner();
   const suppliers = await listSuppliers((await getOwnerContractor()).id);
 
   return (

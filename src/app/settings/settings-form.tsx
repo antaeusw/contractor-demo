@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import type { Contractor } from "@/lib/contractor";
-import { supabase } from "@/lib/supabase";
+import type { Contractor, Language } from "@/lib/contractor";
+import { sendFile } from "@/lib/upload-file";
+import { saveSettings, startLogoUpload } from "./actions";
 
 const LANGUAGES = [
   ["es", "Español"],
@@ -77,36 +78,25 @@ export function SettingsForm({ contractor }: { contractor: Contractor }) {
     setSaving(true);
     setMessage(undefined);
     try {
-      let logo_url = form.logo_url;
+      let logoPath: string | null = null;
       if (newLogo) {
-        const path = `${form.slug}/${Date.now()}.png`;
-        const bucket = supabase.storage.from("logos");
-        const { error } = await bucket.upload(path, newLogo.blob, {
-          contentType: "image/png",
-        });
-        if (error) throw error;
-        logo_url = bucket.getPublicUrl(path).data.publicUrl;
+        const upload = await startLogoUpload();
+        if (!upload.ok) throw new Error(upload.message);
+        if (!(await sendFile("logos", upload.data, newLogo.blob))) throw new Error("Logo not sent");
+        logoPath = upload.data.path;
       }
 
-      // Do not ask for the saved row back: Supabase refuses that, because the
-      // contractor rates are private. The count confirms that it was saved.
-      const { error, count } = await supabase
-        .from("contractors")
-        .update(
-          {
-            name,
-            logo_url,
-            primary_colour: form.primary_colour,
-            secondary_colour: form.secondary_colour,
-            languages: form.languages,
-          },
-          { count: "exact" },
-        )
-        .eq("slug", form.slug);
-      if (error) throw error;
-      if (count !== 1) throw new Error("No contractor was updated");
+      const { primary_colour, secondary_colour, languages } = form;
+      const result = await saveSettings(
+        { name, primary_colour, secondary_colour, languages: languages as Language[] },
+        logoPath,
+      );
+      if (!result.ok) {
+        setMessage({ text: result.message, error: true });
+        return;
+      }
 
-      setForm({ ...form, name, logo_url });
+      setForm({ ...form, name, logo_url: result.data });
       setNewLogo(undefined);
       setMessage({ text: "Cambios guardados." });
     } catch (error) {

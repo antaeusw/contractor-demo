@@ -1,16 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isOwner } from "@/lib/owner-auth";
+import { sessionClient } from "@/lib/auth-session";
 
-// Asks for the owner password before showing any /owner page.
-export function proxy(request: NextRequest) {
-  if (isOwner(request.headers.get("authorization"))) return NextResponse.next();
-  return new NextResponse("Zona privada. Se necesita la contraseña.", {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="Zona privada", charset="UTF-8"',
-      "Content-Type": "text/plain; charset=utf-8",
+// Renews the owner's login and sends visitors without one to /login. Every page
+// and action also checks that the login owns the contractor (owner-auth.ts).
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const session = sessionClient({
+    getAll: () => request.cookies.getAll(),
+    setAll: (list, headers) => {
+      for (const { name, value } of list) request.cookies.set(name, value);
+      response = NextResponse.next({ request });
+      for (const { name, value, options } of list) response.cookies.set(name, value, options);
+      for (const [name, value] of Object.entries(headers ?? {})) response.headers.set(name, value);
     },
   });
+
+  const { data } = await session.auth.getClaims();
+  if (data?.claims) return response;
+
+  const login = NextResponse.redirect(new URL("/login", request.url), 303);
+  for (const cookie of response.cookies.getAll()) login.cookies.set(cookie);
+  return login;
 }
 
-export const config = { matcher: "/owner/:path*" };
+export const config = { matcher: ["/owner/:path*", "/settings/:path*"] };

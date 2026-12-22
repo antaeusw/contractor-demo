@@ -1,0 +1,204 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import { getOwnerContractor } from "@/lib/owner-auth";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+
+export const metadata: Metadata = {
+  title: "Solicitudes",
+  robots: { index: false },
+  referrer: "no-referrer",
+};
+export const instant = false;
+
+const MAX = 30;
+const LINK_SECONDS = 60 * 60;
+const LANGUAGES: Record<string, string> = {
+  es: "Español",
+  en: "Inglés",
+  de: "Alemán",
+  sv: "Sueco",
+  fi: "Finés",
+  fr: "Francés",
+};
+
+type Customer = { name: string; phone: string | null; email: string | null; language: string; type: string };
+type Message = { sender: string; original_text: string; original_language: string; created_at: string };
+
+async function loadEnquiries(contractorId: string) {
+  const { data, error, count } = await supabaseAdmin()
+    .from("enquiries")
+    .select(
+      "id, created_at, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(name, phone, email, language, type), messages(sender, original_text, original_language, created_at)",
+      { count: "exact" },
+    )
+    .eq("contractor_id", contractorId)
+    .eq("status", "new")
+    .order("created_at", { ascending: false })
+    .limit(MAX);
+  if (error) throw error;
+
+  // Links to the private files that stop working after an hour.
+  const paths = data.flatMap((enquiry) => enquiry.media_paths as string[]);
+  const links = new Map<string, string>();
+  if (paths.length) {
+    const signed = await supabaseAdmin().storage.from("enquiry-media").createSignedUrls(paths, LINK_SECONDS);
+    if (signed.error) throw signed.error;
+    for (const { path, signedUrl } of signed.data) if (path && signedUrl) links.set(path, signedUrl);
+  }
+
+  return {
+    total: count ?? data.length,
+    enquiries: data.map(({ customers, messages, media_paths, ...enquiry }) => {
+      const files = (kind: string) =>
+        (media_paths as string[])
+          .filter((path) => path.split("/").pop()!.startsWith(`${kind}-`))
+          .flatMap((path) => links.get(path) ?? []);
+      return {
+        ...enquiry,
+        customer: customers as unknown as Customer,
+        messages: (messages as Message[])
+          .filter(({ sender }) => sender === "customer")
+          .sort((a, b) => a.created_at.localeCompare(b.created_at)),
+        photos: files("photo"),
+        videos: files("video"),
+        voices: files("voice"),
+      };
+    }),
+  };
+}
+
+const showWhen = (date: string) =>
+  new Date(date).toLocaleString("es-ES", {
+    timeZone: "Europe/Madrid",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+const yesNo = (value: boolean | null) => (value === null ? null : value ? "Sí" : "No");
+
+export default async function EnquiriesPage() {
+  const { enquiries, total } = await loadEnquiries((await getOwnerContractor()).id);
+
+  return (
+    <main className="mx-auto w-full max-w-2xl p-5 pb-16">
+      <h1 className="mb-2 text-2xl font-bold">Solicitudes nuevas ({total})</h1>
+      {total > MAX && <p className="mb-2 text-neutral-600">Se muestran las {MAX} más recientes.</p>}
+      {total === 0 && <p>Todavía no hay solicitudes nuevas.</p>}
+      <ul className="mt-5 flex flex-col gap-4">
+        {enquiries.map((enquiry, index) => {
+          const { customer } = enquiry;
+          const counts = [
+            enquiry.photos.length && `${enquiry.photos.length} ${enquiry.photos.length === 1 ? "foto" : "fotos"}`,
+            enquiry.videos.length && "vídeo",
+            enquiry.voices.length && "nota de voz",
+          ].filter(Boolean);
+          const place = enquiry.latitude === null ? enquiry.location : `${enquiry.latitude},${enquiry.longitude}`;
+
+          return (
+            <li key={enquiry.id}>
+              <details open={index === 0} className="rounded-xl border border-neutral-300">
+                <summary className="cursor-pointer p-4">
+                  <span className="text-lg font-semibold break-words">{customer.name}</span>
+                  <span className="block text-sm text-neutral-600">
+                    {[showWhen(enquiry.created_at), LANGUAGES[customer.language], ...counts].join(" · ")}
+                  </span>
+                </summary>
+                <div className="flex flex-col gap-5 border-t border-neutral-300 p-4">
+                  {enquiry.messages.map((message) => (
+                    <p key={message.created_at} lang={message.original_language} className="break-words whitespace-pre-wrap">
+                      {message.original_text}
+                    </p>
+                  ))}
+
+                  {enquiry.voices.map((url) => (
+                    <audio key={url} src={url} controls preload="metadata" className="w-full" />
+                  ))}
+                  {enquiry.photos.length > 0 && (
+                    <ul className="grid grid-cols-3 gap-2">
+                      {enquiry.photos.map((url, number) => (
+                        <li key={url}>
+                          <a href={url} target="_blank" rel="noopener noreferrer">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={url}
+                              alt={`Foto ${number + 1}`}
+                              loading="lazy"
+                              className="aspect-square w-full rounded-lg object-cover"
+                            />
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {enquiry.videos.map((url) => (
+                    <div key={url}>
+                      <video src={url} controls playsInline preload="metadata" className="max-h-96 w-full rounded-lg bg-black" />
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-block py-3 underline">
+                        Abrir el vídeo
+                      </a>
+                    </div>
+                  ))}
+
+                  <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+                    <Fact label="WhatsApp">
+                      {customer.phone && (
+                        <a
+                          href={`https://wa.me/${customer.phone.replace(/\D/g, "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline"
+                        >
+                          {customer.phone}
+                        </a>
+                      )}
+                    </Fact>
+                    <Fact label="Email">
+                      {customer.email && (
+                        <a href={`mailto:${customer.email}`} className="break-all underline">
+                          {customer.email}
+                        </a>
+                      )}
+                    </Fact>
+                    <Fact label="Cliente">
+                      {customer.type === "property_manager" ? "Administrador/a de fincas" : "Propietario/a"}
+                    </Fact>
+                    <Fact label="Dirección">{enquiry.location}</Fact>
+                    <Fact label="Mapa">
+                      {place && (
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline"
+                        >
+                          {enquiry.latitude === null ? "Buscar la dirección" : "Ver la ubicación enviada"}
+                        </a>
+                      )}
+                    </Fact>
+                    <Fact label="Planta">{enquiry.floor}</Fact>
+                    <Fact label="Ascensor">{yesNo(enquiry.has_lift)}</Fact>
+                    <Fact label="Aparcar cerca">{yesNo(enquiry.parking_nearby)}</Fact>
+                    <Fact label="Descarga">{enquiry.unloading_notes}</Fact>
+                    <Fact label="Urb. cerrada">{yesNo(enquiry.gated_community)}</Fact>
+                    <Fact label="Entrada">{enquiry.access_notes}</Fact>
+                  </dl>
+                </div>
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+    </main>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  if (!children) return null;
+  return (
+    <>
+      <dt className="text-neutral-600">{label}</dt>
+      <dd className="min-w-0 break-words">{children}</dd>
+    </>
+  );
+}

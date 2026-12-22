@@ -1,22 +1,46 @@
-import { createHash, timingSafeEqual } from "node:crypto";
-import { headers } from "next/headers";
+import "server-only";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { cache } from "react";
+import { sessionClient } from "./auth-session";
+import { supabaseAdmin } from "./supabase-admin";
 
-const hash = (text: string) => createHash("sha256").update(text).digest();
-
-// Temporary lock for the owner pages until there is a real login. The browser
-// asks for the password and sends it as "Basic base64(user:password)". Any user
-// name is accepted. With no OWNER_PASSWORD set, nobody gets in.
-export function isOwner(authorization: string | null) {
-  const password = process.env.OWNER_PASSWORD;
-  if (!password || !authorization?.startsWith("Basic ")) return false;
-  const decoded = Buffer.from(authorization.slice(6), "base64").toString("utf8");
-  const given = decoded.slice(decoded.indexOf(":") + 1);
-  return timingSafeEqual(hash(given), hash(password));
+export async function ownerSession() {
+  const store = await cookies();
+  return sessionClient({
+    getAll: () => store.getAll(),
+    setAll: (list) => {
+      try {
+        for (const { name, value, options } of list) store.set(name, value, options);
+      } catch {
+        // Pages cannot save cookies. proxy.ts has already renewed the login.
+      }
+    },
+  });
 }
 
-// Every owner page and action calls this itself, as well as the check in proxy.ts.
+// The contractor that belongs to the signed-in owner, with the private pricing
+// columns. Anyone else is sent to /login. Every owner page and action uses this.
+export const getOwnerContractor = cache(async () => {
+  // Never prepare these pages ahead of time: they need a signed-in visitor.
+  await connection();
+  // getUser() asks Supabase, so a closed or deleted login stops working at once.
+  const { data } = await (await ownerSession()).auth.getUser();
+  if (!data.user) redirect("/login");
+
+  const { data: contractor, error } = await supabaseAdmin()
+    .from("contractors")
+    .select(
+      "id, name, slug, logo_url, primary_colour, secondary_colour, languages, hourly_rate, ohp_percent, materials_handling_percent, default_iva_percent, typical_inclusions, typical_exclusions, setting_sources",
+    )
+    .eq("owner_id", data.user.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!contractor) redirect("/login?error=cuenta");
+  return contractor;
+});
+
 export async function requireOwner() {
-  if (!isOwner((await headers()).get("authorization"))) {
-    throw new Error("Owner password required");
-  }
+  await getOwnerContractor();
 }

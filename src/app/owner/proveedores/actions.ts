@@ -14,7 +14,8 @@ import {
 import { loadPriceBook } from "@/lib/price-book";
 import { netCents, sameText, validPriceDate } from "@/lib/prices";
 import { readPriceListPart } from "@/lib/read-price-list";
-import { getOwnerContractor, supabaseAdmin } from "@/lib/supabase-admin";
+import { getOwnerContractor } from "@/lib/owner-auth";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { getSupplier } from "@/lib/suppliers";
 
 const BUCKET = "price-lists";

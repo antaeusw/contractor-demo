@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { requireOwner } from "@/lib/owner-auth";
-import { getOwnerContractor } from "@/lib/supabase-admin";
+import { getOwnerContractor } from "@/lib/owner-auth";
 import { getSupplier } from "@/lib/suppliers";
 import { PriceListImport } from "../price-list-import";
 import { SupplierForm } from "../supplier-form";
@@ -12,7 +11,6 @@ export const instant = false;
 export const maxDuration = 300;
 
 export default async function SupplierPage({ params }: PageProps<"/owner/proveedores/[id]">) {
-  await requireOwner();
   const supplier = await getSupplier((await getOwnerContractor()).id, (await params).id);
   if (!supplier) notFound();
 

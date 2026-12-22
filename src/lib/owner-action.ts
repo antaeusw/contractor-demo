@@ -7,7 +7,7 @@ export class OwnerError extends Error {} // its message is safe to show the owne
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string };
 
-// Checks the password, then runs the work. Next.js hides error details from the
+// Checks the owner's login, then runs the work. Next.js hides error details from the
 // browser, so send back a readable message.
 export async function runForOwner<T>(work: () => Promise<T>): Promise<Result<T>> {
   await requireOwner();

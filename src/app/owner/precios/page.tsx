@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireOwner } from "@/lib/owner-auth";
+import { getOwnerContractor } from "@/lib/owner-auth";
 import { loadPriceBook } from "@/lib/price-book";
 import { isOldPrice, showDate, showEuros } from "@/lib/prices";
-import { getOwnerContractor } from "@/lib/supabase-admin";
 
 export const metadata: Metadata = { title: "Precios", robots: { index: false } };
 export const instant = false;
 
 export default async function PriceBookPage() {
-  await requireOwner();
   const items = (await loadPriceBook((await getOwnerContractor()).id)).map((item) => ({
     ...item,
     old: isOldPrice(item.price_date),

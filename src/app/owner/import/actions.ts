@@ -19,7 +19,8 @@ import {
 import { loadPriceBook, type PriceBookItem } from "@/lib/price-book";
 import { sameText as same } from "@/lib/prices";
 import { readQuote, type QuoteData } from "@/lib/read-quote";
-import { getOwnerContractor, supabaseAdmin } from "@/lib/supabase-admin";
+import { getOwnerContractor } from "@/lib/owner-auth";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 
 const BUCKET = "past-quotes";
 type OwnerContractor = Awaited<ReturnType<typeof getOwnerContractor>>;
