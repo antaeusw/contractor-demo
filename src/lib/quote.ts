@@ -12,10 +12,11 @@ export type QuoteLine = {
     | "iva";
   description: string;
   cents: number;
+  price_date?: string; // materials only: when the price was valid, YYYY-MM-DD
 };
 
 export type QuoteInput = {
-  materials: { description: string; quantity: number; unitPrice: number }[];
+  materials: { description: string; quantity: number; unitPrice: number; priceDate?: string }[];
   materialsHandlingPercent: number;
   setupHours: number;
   labourHours: number;
@@ -39,6 +40,7 @@ export function buildQuote(input: QuoteInput) {
     line_type: "materials",
     description: item.description,
     cents: multiply(item.quantity, item.unitPrice),
+    price_date: item.priceDate,
   }));
 
   lines.push({

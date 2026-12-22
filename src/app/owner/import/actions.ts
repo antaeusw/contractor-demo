@@ -1,6 +1,5 @@
 "use server";
 
-import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   proposalSchema,
@@ -9,72 +8,47 @@ import {
   type QuoteFile,
   type Suggestion,
 } from "@/lib/import-proposals";
-import { requireOwner } from "@/lib/owner-auth";
-import { QuoteError, readQuote, type QuoteData } from "@/lib/read-quote";
+import {
+  checkPath,
+  createUpload,
+  downloadFile,
+  logEvents,
+  OwnerError,
+  runForOwner,
+} from "@/lib/owner-action";
+import { loadPriceBook, type PriceBookItem } from "@/lib/price-book";
+import { sameText as same } from "@/lib/prices";
+import { readQuote, type QuoteData } from "@/lib/read-quote";
 import { getOwnerContractor, supabaseAdmin } from "@/lib/supabase-admin";
 
 const BUCKET = "past-quotes";
-const CONTENT_TYPES = {
-  pdf: "application/pdf",
-  jpg: "image/jpeg",
-  csv: "text/csv",
-  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-};
-const extensionSchema = z.enum(["pdf", "jpg", "csv", "xlsx"]);
-
-type Result<T> = { ok: true; data: T } | { ok: false; message: string };
-
-// Next.js hides error details from the browser, so send back a readable message.
-async function run<T>(work: () => Promise<T>): Promise<Result<T>> {
-  await requireOwner();
-  try {
-    return { ok: true, data: await work() };
-  } catch (error) {
-    if (error instanceof QuoteError) return { ok: false, message: error.message };
-    console.error("Import failed:", error);
-    return { ok: false, message: "Algo ha fallado. Inténtalo de nuevo." };
-  }
-}
-
 type OwnerContractor = Awaited<ReturnType<typeof getOwnerContractor>>;
-
-// Only files in this contractor's own folder, with a name made by startUpload.
-function checkPath(path: string, contractor: OwnerContractor) {
-  const match = /^([0-9a-f-]{36})\/[0-9a-f-]{36}\.(pdf|jpg|csv|xlsx)$/.exec(path);
-  if (!match || match[1] !== contractor.id) throw new Error("Invalid file path");
-  return match[2];
-}
 
 // Step 1: a one-time link so the browser sends the file straight to the private bucket.
 export async function startUpload(extension: string) {
-  return run(async () => {
-    const type = extensionSchema.parse(extension);
+  return runForOwner(async () => {
+    const type = z.enum(["pdf", "jpg", "csv", "xlsx"]).parse(extension);
     const contractor = await getOwnerContractor();
-    const { data, error } = await supabaseAdmin()
-      .storage.from(BUCKET)
-      .createSignedUploadUrl(`${contractor.id}/${randomUUID()}.${type}`);
-    if (error) throw error;
-    return { path: data.path, token: data.token, contentType: CONTENT_TYPES[type] };
+    return createUpload(BUCKET, contractor.id, type);
   });
 }
 
 // Step 2: Claude reads the file. Nothing is saved here, only suggested.
 export async function readUploadedQuote(path: string) {
-  return run(async () => {
+  return runForOwner(async () => {
     const contractor = await getOwnerContractor();
-    const extension = checkPath(path, contractor);
-    const { data: file, error } = await supabaseAdmin().storage.from(BUCKET).download(path);
-    if (error) throw error;
+    const extension = checkPath(path, contractor.id);
+    const bytes = await downloadFile(BUCKET, path);
 
     const [services, materials] = await Promise.all([
       loadServices(contractor.id),
-      loadMaterials(contractor.id),
+      loadPriceBook(contractor.id),
     ]);
-    const quote = await readQuote(Buffer.from(await file.arrayBuffer()), extension, [
+    const quote = await readQuote(bytes, extension, [
       ...services.map((item) => `${item.name.es} (${item.unit})`),
       ...materials.map((item) => `${item.name} (${item.unit})`),
     ]);
-    if (!quote.is_quote) throw new QuoteError("Este archivo no parece un presupuesto.");
+    if (!quote.is_quote) throw new OwnerError("Este archivo no parece un presupuesto.");
 
     return {
       quoteDate: validDate(quote.quote_date),
@@ -90,50 +64,35 @@ export async function decide(
   file: QuoteFile,
   edited: boolean,
 ) {
-  return run(async () => {
+  return runForOwner(async () => {
     const contractor = await getOwnerContractor();
-    checkPath(file.path, contractor);
+    checkPath(file.path, contractor.id);
     const accept = z.enum(["accept", "ignore"]).parse(decision) === "accept";
 
     let details: Draft = draft;
     if (accept) {
       const parsed = proposalSchema.safeParse(draft);
-      if (!parsed.success) throw new QuoteError("Revisa los datos: falta algún valor o no es válido.");
+      if (!parsed.success) throw new OwnerError("Revisa los datos: falta algún valor o no es válido.");
       details = parsed.data;
       await save(parsed.data, contractor, file);
     } else if (JSON.stringify(draft).length > 20_000) {
       throw new Error("Proposal too large");
     }
 
-    const { error } = await supabaseAdmin()
-      .from("events")
-      .insert({
-        contractor_id: contractor.id,
-        actor: "owner",
+    await logEvents(contractor.id, [
+      {
         type: accept ? "import_accepted" : "import_ignored",
         details: { proposal: details, edited: accept && edited === true, source_file: file.path },
-      });
-    if (error) throw error;
+      },
+    ]);
     return null;
   });
 }
-
-const same = (a: string, b: string) =>
-  a.trim().toLocaleLowerCase("es") === b.trim().toLocaleLowerCase("es");
 
 async function loadServices(contractorId: string) {
   const { data, error } = await supabaseAdmin()
     .from("service_templates")
     .select("id, name, unit, setup_cleanup_hours, labour_hours_per_unit")
-    .eq("contractor_id", contractorId);
-  if (error) throw error;
-  return data;
-}
-
-async function loadMaterials(contractorId: string) {
-  const { data, error } = await supabaseAdmin()
-    .from("price_book_items")
-    .select("id, name, unit, unit_price")
     .eq("contractor_id", contractorId);
   if (error) throw error;
   return data;
@@ -163,10 +122,12 @@ async function save(proposal: Proposal, contractor: OwnerContractor, file: Quote
   if (proposal.kind === "material") {
     const values = {
       unit_price: proposal.unit_price,
+      list_price: null, // a past quote only shows the price paid
+      discount_percent: null,
       price_date: validDate(file.quoteDate) ?? imported_at.slice(0, 10),
       ...mark,
     };
-    const existing = (await loadMaterials(contractor.id)).find(
+    const existing = (await loadPriceBook(contractor.id)).find(
       (item) => same(item.name, proposal.name) && same(item.unit, proposal.unit),
     );
     const { error } = existing
@@ -210,7 +171,7 @@ function toSuggestions(
   quote: QuoteData,
   contractor: OwnerContractor,
   services: Awaited<ReturnType<typeof loadServices>>,
-  materials: Awaited<ReturnType<typeof loadMaterials>>,
+  materials: PriceBookItem[],
 ): Suggestion[] {
   const suggestions: Suggestion[] = [];
 

@@ -2,12 +2,11 @@
 
 import { useEffect, useState, type ChangeEvent } from "react";
 import type { QuoteFile, Suggestion } from "@/lib/import-proposals";
-import { supabase } from "@/lib/supabase";
+import { MAX_BYTES, sendFile } from "@/lib/upload-file";
 import { readUploadedQuote, startUpload } from "./actions";
 import { ProposalCard } from "./proposal-card";
 
 const MAX_FILES = 10;
-const MAX_BYTES = 10 * 1024 * 1024;
 
 type Item = {
   id: string;
@@ -68,12 +67,8 @@ async function readFile(file: File): Promise<Pick<Item, "status" | "message" | "
 
   const upload = await startUpload(extension);
   if (!upload.ok) return failed(upload.message);
-  const { path, token, contentType } = upload.data;
-  const { error } = await supabase.storage
-    .from("past-quotes")
-    .uploadToSignedUrl(path, token, new Blob([body], { type: contentType }), { contentType });
-  if (error) {
-    console.error("Upload failed:", error);
+  const { path } = upload.data;
+  if (!(await sendFile("past-quotes", upload.data, body))) {
     return failed("No se ha podido subir el archivo.");
   }
 
