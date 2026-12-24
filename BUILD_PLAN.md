@@ -5,11 +5,11 @@ Live app: https://contractor-demo-ruddy.vercel.app (Vercel redeploys on every pu
 
 ## 0. One-time setup for running migrations yourself
 - [x] Move existing SQL files from supabase/ into supabase/migrations/ with timestamped names (Supabase CLI format). They are ALREADY applied in the database.
-- [ ] PAUSE: ask the person to run `npx supabase login` (a browser window opens) and give you the database password for `npx supabase link`. Find the project ref from NEXT_PUBLIC_SUPABASE_URL.
-- [ ] Mark the existing migrations as applied with `npx supabase migration repair --status applied <version>` so they are not run twice. Check with `npx supabase migration list`.
+- [x] PAUSE: ask the person to run `npx supabase login` (a browser window opens) and give you the database password for `npx supabase link`. Find the project ref from NEXT_PUBLIC_SUPABASE_URL.
+- [x] Mark the existing migrations as applied with `npx supabase migration repair --status applied <version>` so they are not run twice. Check with `npx supabase migration list`.
 
 ## 5. Owner login and customer request page (check it, it may already be built)
-- [ ] Check against the step 5 spec: /login magic link; every /owner page, /settings and their server actions require the signed-in owner of the contractor; /c/[slug]/solicitud with 6 languages, photos, video, voice note, location, access questions, required consent, signed uploads to private bucket "enquiry-media", rate limit; /owner/solicitudes inbox. Fix gaps. Delete the empty /test folder.
+- [x] Check against the step 5 spec: /login magic link; every /owner page, /settings and their server actions require the signed-in owner of the contractor; /c/[slug]/solicitud with 6 languages, photos, video, voice note, location, access questions, required consent, signed uploads to private bucket "enquiry-media", rate limit; /owner/solicitudes inbox. Fix gaps. Delete the empty /test folder.
 Done when: signed out, /owner redirects to /login; a German request with video and voice note appears in the inbox.
 
 ## 6. Transcribe and translate
@@ -20,8 +20,9 @@ Done when: a German voice note shows in Spanish in the owner inbox, original one
 
 ## 7. Clarifying questions
 - [ ] After a request arrives, Claude reads it (text, transcript, photos) against the contractor's service_templates and their clarifying_questions, asks up to 3 follow-up questions in the customer's language on the customer's enquiry page (chat style), then sorts it: clear and in scope / needs a visit / out of scope.
+- [ ] Customer contact mode: add a field on customers, "owner only" or "AI assists". New customers default to "AI assists"; a customer whose phone or email already exists for this contractor defaults to "owner only"; the owner can switch it per customer in /owner/solicitudes. In "owner only" mode the AI's questions and replies are drafts in the owner queue (Enviar / Editar / Descartar) and nothing reaches the customer until the owner sends it. Add a migration.
 - [ ] Out of scope creates a PROPOSED decline in the owner queue. Never decline automatically.
-Done when: 3 sample requests get sensible questions; the out-of-scope one is waiting in the owner queue as a proposed decline.
+Done when: 3 sample requests get sensible questions; for an "owner only" customer the questions wait as drafts until you send them; the out-of-scope one is waiting in the owner queue as a proposed decline.
 
 ## 8. Estimate and owner review
 - [ ] For clear in-scope requests, draft an estimate: price range plus high-level breakdown in the open-book lines, from the price book and templates.
@@ -53,3 +54,6 @@ Done when: a Spanish voice note reaches a test customer in Swedish, and a call n
 - [ ] PAUSE: tell the person the demo is ready for them to run TEST_SCRIPT.md on their phone.
 
 ## Phone checks (add one line per finished step; the person does these in batches)
+
+- Step 0: nothing to try on the phone (database tool setup only).
+- Step 5: open /c/reformas-demo/solicitud, send a request in German with a video and a voice note, then log in at /login and check it is in Solicitudes and that the video and voice note play. (A request called "TEST Schritt 5" is already there.)

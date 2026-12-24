@@ -16,6 +16,7 @@ The person building this is not a developer. Explain what you did in plain words
 - White label: customers only ever see the contractor's brand (name, logo, colours). Never show our product name on customer-facing pages.
 - Owner works in Spanish. Customers use their own language: at minimum es, en, de, sv, fi, fr. Keep original text and translation.
 - The AI never declines a job on its own: it proposes, the owner approves (and may add a referral).
+- The owner controls what each customer receives. Every customer has a contact mode: "owner only" (AI drafts, owner sends; default for existing or close customers and anyone the owner marks) or "AI assists" (default for new customers: the AI may ask follow-up questions itself). Estimates, quotes and declines always need the owner's OK unless a per-service auto-send setting says otherwise.
 - Estimates need owner review by default (auto-send is an opt-in setting per service).
 - Open-book quote lines, in this order: bill of materials, materials handling %, setup and clean-up, labour (hours x rate), OH&P %, IVA (21% or 10%). Then inclusions, exclusions, risks, validity date, deposit terms.
 - Test case: 3 sockets quote must total 321.71 EUR.
@@ -25,7 +26,7 @@ The person building this is not a developer. Explain what you did in plain words
 ## Way of working
 - Work through BUILD_PLAN.md in order, one step after another, without waiting between steps.
 - Before each step, read its section. After each step: run `npm run lint` and `npm run build` (both must pass), run any check the step names, commit with a clear message, push, and tick the step in BUILD_PLAN.md.
-- Database changes: add a new migration file in supabase/migrations/ and apply it with `npx supabase db push`. Do not ask the person to paste SQL by hand.
+- Database changes: add a new migration file in supabase/migrations/ and apply it with `npx supabase db push --remote` (without `--remote` this version looks for a local database). Do not ask the person to paste SQL by hand.
 - Stop and ask the person ONLY at steps marked PAUSE (keys, dashboard settings, phone checks), or if something fails twice. When you stop, say exactly what they need to do, in plain words, then carry on when they reply.
 - At the end of each step, add one line to the "Phone checks" list at the bottom of BUILD_PLAN.md saying what the person should try on their phone. They will do them in batches.
 - The person is not a developer: explain results in plain words, briefly.
