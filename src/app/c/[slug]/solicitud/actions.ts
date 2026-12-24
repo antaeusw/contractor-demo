@@ -9,7 +9,7 @@ import { processEnquiry } from "@/lib/process-enquiry";
 import type { ErrorText } from "@/lib/request-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
-// Anyone can call these two actions, so they check everything again.
+// Anyone can call these actions, so they check everything again.
 
 const BUCKET = "enquiry-media";
 const CONSENT_VERSION = "2026-12-24"; // change it whenever the privacy note changes
@@ -68,6 +68,20 @@ function checkCounts(kinds: MediaKind[]) {
   }
 }
 
+async function createUploads(folder: string, files: z.output<typeof filesSchema>) {
+  return Promise.all(
+    files.map(async ({ kind, extension }) => {
+      const contentType = mediaType(kind, extension);
+      if (!contentType) throw new Error("Invalid file type");
+      const { data, error } = await supabaseAdmin()
+        .storage.from(BUCKET)
+        .createSignedUploadUrl(`${folder}/${kind}-${randomUUID()}.${extension}`);
+      if (error) throw error;
+      return { path: data.path, token: data.token, contentType };
+    }),
+  );
+}
+
 // Step 1: a number for this request, and a one-time upload link for each file.
 export async function startRequest(slug: string, input: z.input<typeof filesSchema>) {
   return run(async () => {
@@ -78,18 +92,56 @@ export async function startRequest(slug: string, input: z.input<typeof filesSche
     await limit(`start:${contractorId}`, 100, 24 * 60);
 
     const id = randomUUID();
-    const uploads = await Promise.all(
-      files.map(async ({ kind, extension }) => {
-        const contentType = mediaType(kind, extension);
-        if (!contentType) throw new Error("Invalid file type");
-        const { data, error } = await supabaseAdmin()
-          .storage.from(BUCKET)
-          .createSignedUploadUrl(`${contractorId}/${id}/${kind}-${randomUUID()}.${extension}`);
-        if (error) throw error;
-        return { path: data.path, token: data.token, contentType };
-      }),
-    );
-    return { id, uploads };
+    return { id, uploads: await createUploads(`${contractorId}/${id}`, files) };
+  });
+}
+
+// The long random number in the page address is the customer's key to it.
+async function findOpenEnquiry(slug: string, requestId: string) {
+  const id = z.uuid().parse(requestId);
+  const contractorId = await findContractor(slug);
+  const { data, error } = await supabaseAdmin()
+    .from("enquiries")
+    .select("id, customers(language)")
+    .eq("id", id)
+    .eq("contractor_id", contractorId)
+    .not("status", "in", "(declined,closed)")
+    .single();
+  if (error) throw error;
+  const { language } = data.customers as unknown as { language: string };
+  return { id, language, folder: `${contractorId}/${id}` };
+}
+
+// A reply on the customer's page: upload links first, then the reply itself.
+export async function startReply(slug: string, requestId: string, input: z.input<typeof filesSchema>) {
+  return run(async () => {
+    const files = filesSchema.parse(input);
+    checkCounts(files.map(({ kind }) => kind));
+    await limit(`reply-start:${await visitor()}`, 30, 60);
+    const { folder } = await findOpenEnquiry(slug, requestId);
+    return { uploads: await createUploads(folder, files) };
+  });
+}
+
+export async function sendReply(slug: string, requestId: string, input: string, mediaPaths: string[]) {
+  return run(async () => {
+    const text = z.string().trim().max(4000).parse(input) || null;
+    const paths = [...new Set(z.array(z.string().max(200)).max(12).parse(mediaPaths))];
+    await limit(`reply:${await visitor()}`, 30, 60);
+    const { id, language, folder } = await findOpenEnquiry(slug, requestId);
+    const kinds = await checkFiles(folder, paths);
+    if (!text && !kinds.length) throw new RequestError("errAnswer");
+
+    const { error } = await supabaseAdmin().rpc("add_reply", {
+      p_enquiry: id,
+      p_text: text,
+      p_language: language,
+      p_media: paths,
+      p_photos: kinds.filter((kind) => kind === "photo").length,
+    });
+    if (error) throw error;
+    after(() => processEnquiry(id));
+    return null;
   });
 }
 

@@ -74,6 +74,18 @@ const en = {
   errUpload: "A file could not be sent. Check your connection and try again.",
   errLimit: "Too many attempts. Please try again in an hour.",
   errGeneral: "Something went wrong. Please try again.",
+  yourRequest: "Your request",
+  seeRequest: "See your request",
+  keepLink: "Keep this page: our questions and your estimate will appear there.",
+  assistant: "Automatic assistant of {name}",
+  you: "You",
+  reading: "We are reading your request. This page updates by itself.",
+  waiting: "Thank you. {name} has everything for now and will get back to you.",
+  answer: "Your answer",
+  sendAnswer: "Send answer",
+  errAnswer: "Write an answer, or add a photo or voice note.",
+  photoCount: "Photos: {n}",
+  ended: "This request is closed.",
 };
 
 export type RequestTexts = typeof en;
@@ -152,6 +164,18 @@ const es: RequestTexts = {
   errUpload: "No se ha podido enviar un archivo. Revisa la conexión e inténtalo de nuevo.",
   errLimit: "Demasiados intentos. Inténtalo de nuevo en una hora.",
   errGeneral: "Algo ha fallado. Inténtalo de nuevo.",
+  yourRequest: "Tu solicitud",
+  seeRequest: "Ver tu solicitud",
+  keepLink: "Guarda esa página: allí verás nuestras preguntas y tu estimación.",
+  assistant: "Asistente automático de {name}",
+  you: "Tú",
+  reading: "Estamos leyendo tu solicitud. Esta página se actualiza sola.",
+  waiting: "Gracias. {name} tiene todo lo necesario por ahora y te responderá.",
+  answer: "Tu respuesta",
+  sendAnswer: "Enviar respuesta",
+  errAnswer: "Escribe una respuesta, o añade una foto o una nota de voz.",
+  photoCount: "Fotos: {n}",
+  ended: "Esta solicitud está cerrada.",
 };
 
 const de: RequestTexts = {
@@ -227,6 +251,18 @@ const de: RequestTexts = {
   errUpload: "Eine Datei konnte nicht gesendet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
   errLimit: "Zu viele Versuche. Bitte versuchen Sie es in einer Stunde erneut.",
   errGeneral: "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
+  yourRequest: "Ihre Anfrage",
+  seeRequest: "Ihre Anfrage ansehen",
+  keepLink: "Speichern Sie diese Seite: Dort erscheinen unsere Fragen und Ihre Kostenschätzung.",
+  assistant: "Automatischer Assistent von {name}",
+  you: "Sie",
+  reading: "Wir lesen Ihre Anfrage. Diese Seite aktualisiert sich von selbst.",
+  waiting: "Danke. {name} hat vorerst alles und meldet sich bei Ihnen.",
+  answer: "Ihre Antwort",
+  sendAnswer: "Antwort senden",
+  errAnswer: "Schreiben Sie eine Antwort oder fügen Sie ein Foto oder eine Sprachnachricht hinzu.",
+  photoCount: "Fotos: {n}",
+  ended: "Diese Anfrage ist geschlossen.",
 };
 
 const sv: RequestTexts = {
@@ -302,6 +338,18 @@ const sv: RequestTexts = {
   errUpload: "En fil kunde inte skickas. Kontrollera anslutningen och försök igen.",
   errLimit: "För många försök. Försök igen om en timme.",
   errGeneral: "Något gick fel. Försök igen.",
+  yourRequest: "Din förfrågan",
+  seeRequest: "Se din förfrågan",
+  keepLink: "Spara den sidan: där visas våra frågor och din kostnadsuppskattning.",
+  assistant: "Automatisk assistent för {name}",
+  you: "Du",
+  reading: "Vi läser din förfrågan. Sidan uppdateras av sig själv.",
+  waiting: "Tack. {name} har allt som behövs just nu och hör av sig.",
+  answer: "Ditt svar",
+  sendAnswer: "Skicka svar",
+  errAnswer: "Skriv ett svar eller lägg till ett foto eller röstmeddelande.",
+  photoCount: "Foton: {n}",
+  ended: "Den här förfrågan är avslutad.",
 };
 
 const fi: RequestTexts = {
@@ -377,6 +425,18 @@ const fi: RequestTexts = {
   errUpload: "Tiedostoa ei voitu lähettää. Tarkista yhteys ja yritä uudelleen.",
   errLimit: "Liian monta yritystä. Yritä uudelleen tunnin kuluttua.",
   errGeneral: "Jokin meni vikaan. Yritä uudelleen.",
+  yourRequest: "Pyyntösi",
+  seeRequest: "Katso pyyntösi",
+  keepLink: "Tallenna se sivu: kysymyksemme ja kustannusarviosi näkyvät siellä.",
+  assistant: "Automaattinen avustaja, {name}",
+  you: "Sinä",
+  reading: "Luemme pyyntöäsi. Sivu päivittyy itsestään.",
+  waiting: "Kiitos. Kaikki tarvittava on nyt koossa, ja {name} ottaa sinuun yhteyttä.",
+  answer: "Vastauksesi",
+  sendAnswer: "Lähetä vastaus",
+  errAnswer: "Kirjoita vastaus tai lisää kuva tai ääniviesti.",
+  photoCount: "Kuvia: {n}",
+  ended: "Tämä pyyntö on suljettu.",
 };
 
 const fr: RequestTexts = {
@@ -452,6 +512,18 @@ const fr: RequestTexts = {
   errUpload: "Un fichier n'a pas pu être envoyé. Vérifiez la connexion et réessayez.",
   errLimit: "Trop de tentatives. Réessayez dans une heure.",
   errGeneral: "Une erreur s'est produite. Réessayez.",
+  yourRequest: "Votre demande",
+  seeRequest: "Voir votre demande",
+  keepLink: "Conservez cette page : nos questions et votre estimation y apparaîtront.",
+  assistant: "Assistant automatique de {name}",
+  you: "Vous",
+  reading: "Nous lisons votre demande. Cette page se met à jour toute seule.",
+  waiting: "Merci. {name} a tout ce qu'il faut pour le moment et vous répondra.",
+  answer: "Votre réponse",
+  sendAnswer: "Envoyer la réponse",
+  errAnswer: "Écrivez une réponse, ou ajoutez une photo ou un message vocal.",
+  photoCount: "Photos : {n}",
+  ended: "Cette demande est close.",
 };
 
 export const REQUEST_TEXTS: Record<Language, RequestTexts> = { es, en, de, sv, fi, fr };

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getOwnerContractor } from "@/lib/owner-auth";
+import { ownerTexts, statusText, type OwnerTexts } from "@/lib/owner-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { ContactMode } from "./contact-mode";
 import { ReadAgain } from "./read-again";
 
 export const metadata: Metadata = {
@@ -23,10 +25,11 @@ const LANGUAGES: Record<string, string> = {
   fr: "Francés",
 };
 
-type Customer = { name: string; phone: string | null; email: string | null; language: string; type: string };
+type Customer = { id: string; contact_mode: string; name: string; phone: string | null; email: string | null; language: string; type: string };
 type Message = {
   id: string;
-  sender: string;
+  sender: "customer" | "owner" | "ai";
+  status: "draft" | "sent" | "discarded";
   source: "text" | "voice" | "video";
   original_text: string;
   original_language: string;
@@ -40,11 +43,10 @@ async function loadEnquiries(contractorId: string) {
   const { data, error, count } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, created_at, processing, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(name, phone, email, language, type), messages(id, sender, source, original_text, original_language, owner_translation, owner_translation_language, created_at)",
+      "id, created_at, processing, status, triage, triage_reason, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(id, contact_mode, name, phone, email, language, type), messages(id, sender, status, source, original_text, original_language, owner_translation, owner_translation_language, created_at)",
       { count: "exact" },
     )
     .eq("contractor_id", contractorId)
-    .eq("status", "new")
     .order("created_at", { ascending: false })
     .limit(MAX);
   if (error) throw error;
@@ -69,7 +71,7 @@ async function loadEnquiries(contractorId: string) {
         ...enquiry,
         customer: customers as unknown as Customer,
         messages: (messages as Message[])
-          .filter(({ sender }) => sender === "customer")
+          .filter(({ status, original_text }) => status !== "discarded" && original_text)
           .sort((a, b) => a.created_at.localeCompare(b.created_at)),
         photos: files("photo"),
         videos: files("video"),
@@ -90,13 +92,15 @@ const showWhen = (date: string) =>
 const yesNo = (value: boolean | null) => (value === null ? null : value ? "Sí" : "No");
 
 export default async function EnquiriesPage() {
-  const { enquiries, total } = await loadEnquiries((await getOwnerContractor()).id);
+  const { id, slug, owner_language } = await getOwnerContractor();
+  const t = ownerTexts(owner_language);
+  const { enquiries, total } = await loadEnquiries(id);
 
   return (
     <main className="mx-auto w-full max-w-2xl p-5 pb-16">
-      <h1 className="mb-2 text-2xl font-bold">Solicitudes nuevas ({total})</h1>
+      <h1 className="mb-2 text-2xl font-bold">{t.requests} ({total})</h1>
       {total > MAX && <p className="mb-2 text-neutral-600">Se muestran las {MAX} más recientes.</p>}
-      {total === 0 && <p>Todavía no hay solicitudes nuevas.</p>}
+      {total === 0 && <p>{t.noRequests}</p>}
       <ul className="mt-5 flex flex-col gap-4">
         {enquiries.map((enquiry, index) => {
           const { customer } = enquiry;
@@ -112,6 +116,9 @@ export default async function EnquiriesPage() {
               <details open={index === 0} className="rounded-xl border border-neutral-300">
                 <summary className="cursor-pointer p-4">
                   <span className="text-lg font-semibold break-words">{customer.name}</span>
+                  <span className="ml-2 rounded bg-neutral-100 px-2 py-1 text-sm font-medium">
+                    {statusText(t, enquiry.status, enquiry.triage)}
+                  </span>
                   <span className="block text-sm text-neutral-600">
                     {[showWhen(enquiry.created_at), LANGUAGES[customer.language], ...counts].join(" · ")}
                   </span>
@@ -125,8 +132,9 @@ export default async function EnquiriesPage() {
                   {(enquiry.processing === "failed" || enquiry.processing === "pending") && (
                     <ReadAgain enquiryId={enquiry.id} failed={enquiry.processing === "failed"} />
                   )}
+                  {enquiry.triage_reason && <p className="rounded-lg bg-neutral-100 px-4 py-3">{enquiry.triage_reason}</p>}
                   {enquiry.messages.map((message) => (
-                    <MessageText key={message.id} message={message} />
+                    <MessageText key={message.id} t={t} message={message} />
                   ))}
 
                   {enquiry.voices.map((url) => (
@@ -157,6 +165,11 @@ export default async function EnquiriesPage() {
                       </a>
                     </div>
                   ))}
+
+                  <ContactMode t={t} customerId={customer.id} mode={customer.contact_mode} />
+                  <a href={`/c/${slug}/solicitud/${enquiry.id}`} target="_blank" className="py-2 underline">
+                    {t.customerPage}
+                  </a>
 
                   <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
                     <Fact label="WhatsApp">
@@ -212,11 +225,18 @@ export default async function EnquiriesPage() {
 }
 
 // The owner's language first, with the customer's own words one tap away.
-function MessageText({ message }: { message: Message }) {
+function MessageText({ t, message }: { t: OwnerTexts; message: Message }) {
   const { original_text, original_language, owner_translation, owner_translation_language } = message;
   const translated = owner_translation !== null && original_language !== owner_translation_language;
+  const from = message.sender === "ai" ? t.assistant : message.sender === "owner" ? t.me : null;
   return (
-    <div>
+    <div className={from ? "rounded-lg bg-neutral-100 px-4 py-3" : ""}>
+      {from && (
+        <p className="text-sm font-medium text-neutral-600">
+          {from}
+          {message.status === "draft" && ` · ${t.draft}`}
+        </p>
+      )}
       {SOURCES[message.source] && (
         <p className="text-sm font-medium text-neutral-600">{SOURCES[message.source]}</p>
       )}

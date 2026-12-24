@@ -29,10 +29,10 @@ Done when: a German voice note shows in Spanish in the owner inbox, and in Engli
 Done when: the request form shows the new privacy note in all six languages; a test run of the deletion lists only made-up old requests.
 
 ## 7. Clarifying questions
-- [ ] After a request arrives, Claude reads it (text, transcript, photos) against the contractor's service_templates and their clarifying_questions, asks up to 3 follow-up questions in the customer's language on the customer's enquiry page (chat style), then sorts it: clear and in scope / needs a visit / out of scope.
-- [ ] Customer contact mode: add a field on customers, "owner only" or "AI assists". New customers default to "AI assists"; a customer whose phone or email already exists for this contractor defaults to "owner only"; the owner can switch it per customer in /owner/solicitudes. In "owner only" mode the AI's questions and replies are drafts in the owner queue (Enviar / Editar / Descartar) and nothing reaches the customer until the owner sends it. Add a migration.
-- [ ] Label every AI message to the customer as "automatic assistant of {contractor}" in the customer's language, from the first message (EU AI Act transparency).
-- [ ] Out of scope creates a PROPOSED decline in the owner queue. Never decline automatically.
+- [x] After a request arrives, Claude reads it (text, transcript, photos) against the contractor's service_templates and their clarifying_questions, asks up to 3 follow-up questions in the customer's language on the customer's enquiry page (chat style), then sorts it: clear and in scope / needs a visit / out of scope.
+- [x] Customer contact mode: add a field on customers, "owner only" or "AI assists". New customers default to "AI assists"; a customer whose phone or email already exists for this contractor defaults to "owner only"; the owner can switch it per customer in /owner/solicitudes. In "owner only" mode the AI's questions and replies are drafts in the owner queue (Enviar / Editar / Descartar) and nothing reaches the customer until the owner sends it. Add a migration.
+- [x] Label every AI message to the customer as "automatic assistant of {contractor}" in the customer's language, from the first message (EU AI Act transparency).
+- [x] Out of scope creates a PROPOSED decline in the owner queue. Never decline automatically.
 Done when: 3 sample requests get sensible questions; for an "owner only" customer the questions wait as drafts until you send them; the out-of-scope one is waiting in the owner queue as a proposed decline.
 
 ## 8. Estimate and owner review
@@ -81,3 +81,4 @@ Done when: switching the owner language to English turns every owner page into E
 - Step 5: open /c/reformas-demo/solicitud, send a request in German with a video and a voice note, then log in at /login and check it is in Solicitudes and that the video and voice note play. (A request called "TEST Schritt 5" is already there.)
 - Step 6: in Solicitudes, open "TEST Sprachnachricht": the text is in Spanish and "Ver original" shows the German. In Ajustes, change the owner language to English, wait a minute and reload Solicitudes: the text is in English. Change it back. Also send one voice note from your own phone (made-up content).
 - Step 6b: open the request form, switch through the languages and check the new privacy note above the consent box.
+- Step 7: in Revisar, open "TEST 7 Stammkunde" and send the questions, then open "TEST 7 hors sujet", add a referral and press "Rechazar y enviar". In Solicitudes, use "Ver la página del cliente" on each to check that the customer now sees them. Also send a vague made-up request yourself and answer the questions on the customer page.

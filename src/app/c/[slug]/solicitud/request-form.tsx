@@ -54,7 +54,7 @@ export function RequestForm({
   const [recording, setRecording] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<EnquiryField | "media" | "form", ErrorText>>>({});
   const [progress, setProgress] = useState<{ n: number; total: number }>();
-  const [done, setDone] = useState(false);
+  const [done, setDone] = useState<string>(); // the number of the saved request
   // Files that already arrived, so trying again does not send them twice.
   const uploaded = useRef<{ keys: string; id: string; paths: string[] }>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -176,7 +176,7 @@ export function RequestForm({
     try {
       const error = await send(input);
       if (error) setErrors({ form: error });
-      else setDone(true);
+      else setDone(uploaded.current!.id);
     } catch (problem) {
       console.error("Request not sent:", problem);
       setErrors({ form: "errUpload" });
@@ -213,6 +213,15 @@ export function RequestForm({
           {texts.doneTitle}
         </h1>
         <p className="mb-8 text-lg">{fill(texts.doneText)}</p>
+        <p className="mb-4">{texts.keepLink}</p>
+        <Link
+          href={`/c/${slug}/solicitud/${done}`}
+          prefetch={false}
+          className="mb-6 flex min-h-14 items-center justify-center rounded-lg px-4 text-lg font-semibold"
+          style={colours}
+        >
+          {texts.seeRequest}
+        </Link>
         <Link href={`/c/${slug}`} className="inline-block py-3 underline">
           {texts.back}
         </Link>

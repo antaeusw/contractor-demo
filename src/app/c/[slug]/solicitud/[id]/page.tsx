@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { brandMetadata, brandViewport } from "@/lib/brand-metadata";
+import { getContractor, type Language } from "@/lib/contractor";
+import { REQUEST_TEXTS } from "@/lib/request-texts";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import { BrandHeader, brandColours } from "../../brand-header";
+import { Refresh } from "./refresh";
+import { ReplyForm } from "./reply-form";
+
+export const instant = false;
+// Reading a reply runs after it is sent.
+export const maxDuration = 300;
+
+type Props = PageProps<"/c/[slug]/solicitud/[id]">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  // The address is the customer's key, so keep it out of search engines and other sites.
+  return { ...(await brandMetadata((await params).slug)), robots: { index: false }, referrer: "no-referrer" };
+}
+
+export async function generateViewport({ params }: Props) {
+  return brandViewport((await params).slug);
+}
+
+async function loadEnquiry(slug: string, id: string) {
+  if (!z.uuid().safeParse(id).success) return null;
+  // Only what this customer may see: never drafts or notes for the owner.
+  const { data, error } = await supabaseAdmin()
+    .from("enquiries")
+    .select(
+      "id, status, processing, customers(language), contractors!inner(slug), messages(id, sender, original_text, customer_translation, photo_count, created_at)",
+    )
+    .eq("id", id)
+    .eq("contractors.slug", slug)
+    .eq("messages.status", "sent")
+    .order("created_at", { referencedTable: "messages" })
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export default async function EnquiryPage({ params }: Props) {
+  const { slug, id } = await params;
+  const [contractor, enquiry] = await Promise.all([getContractor(slug), loadEnquiry(slug, id)]);
+  if (!contractor || !enquiry) notFound();
+
+  const { language } = enquiry.customers as unknown as { language: Language };
+  const texts = REQUEST_TEXTS[language];
+  const fill = (text: string) => text.replaceAll("{name}", () => contractor.name);
+  const reading = enquiry.processing === "pending" || enquiry.processing === "working";
+  const closed = enquiry.status === "declined" || enquiry.status === "closed";
+  const asked = enquiry.messages.at(-1)?.sender !== "customer" && enquiry.messages.length > 0;
+
+  return (
+    <>
+      <BrandHeader contractor={contractor} />
+      <main lang={language} className="mx-auto w-full max-w-lg p-5 pb-16">
+        <h1 className="mb-5 text-2xl font-bold">{texts.yourRequest}</h1>
+        <ol className="flex flex-col gap-4">
+          {enquiry.messages.map((message) => {
+            const mine = message.sender === "customer";
+            return (
+              <li key={message.id} className={`max-w-[88%] ${mine ? "self-end" : "self-start"}`}>
+                <p className={`mb-1 text-sm text-neutral-600 ${mine ? "text-right" : ""}`}>
+                  {mine ? texts.you : message.sender === "ai" ? fill(texts.assistant) : contractor.name}
+                </p>
+                <div
+                  className={`rounded-2xl px-4 py-3 break-words whitespace-pre-wrap ${mine ? "" : "bg-neutral-100"}`}
+                  style={mine ? brandColours(contractor) : undefined}
+                >
+                  {message.customer_translation ?? message.original_text}
+                  {message.photo_count > 0 && (
+                    <p>{texts.photoCount.replace("{n}", String(message.photo_count))}</p>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {reading && <Refresh />}
+        <p role="status" className="my-6 text-neutral-700">
+          {closed ? texts.ended : reading ? texts.reading : !asked && fill(texts.waiting)}
+        </p>
+        {!closed && (
+          <ReplyForm slug={slug} enquiryId={enquiry.id} language={language} colours={brandColours(contractor)} open={asked} />
+        )}
+      </main>
+    </>
+  );
+}
