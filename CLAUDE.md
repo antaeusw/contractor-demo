@@ -23,7 +23,11 @@ The person building this is not a developer. Explain what you did in plain words
 - EU data only. Add a consent tick box wherever customer data is collected.
 
 ## Way of working
-- One build step per session. Finish with a "Done when" check the person can do on their phone.
+- Work through BUILD_PLAN.md in order, one step after another, without waiting between steps.
+- Before each step, read its section. After each step: run `npm run lint` and `npm run build` (both must pass), run any check the step names, commit with a clear message, push, and tick the step in BUILD_PLAN.md.
+- Database changes: add a new migration file in supabase/migrations/ and apply it with `npx supabase db push`. Do not ask the person to paste SQL by hand.
+- Stop and ask the person ONLY at steps marked PAUSE (keys, dashboard settings, phone checks), or if something fails twice. When you stop, say exactly what they need to do, in plain words, then carry on when they reply.
+- At the end of each step, add one line to the "Phone checks" list at the bottom of BUILD_PLAN.md saying what the person should try on their phone. They will do them in batches.
+- The person is not a developer: explain results in plain words, briefly.
 - Keep it simple: smallest thing that works for the demo.
-- After each working step, commit to git with a clear message.
-- Mobile first: every screen must work well on a phone.
+- Mobile first: every customer screen must work well on a phone.
