@@ -30,7 +30,8 @@ type Message = {
   source: "text" | "voice" | "video";
   original_text: string;
   original_language: string;
-  spanish_translation: string | null;
+  owner_translation: string | null;
+  owner_translation_language: string | null;
   created_at: string;
 };
 const SOURCES = { text: null, voice: "Nota de voz", video: "Vídeo" };
@@ -39,7 +40,7 @@ async function loadEnquiries(contractorId: string) {
   const { data, error, count } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, created_at, processing, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(name, phone, email, language, type), messages(id, sender, source, original_text, original_language, spanish_translation, created_at)",
+      "id, created_at, processing, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(name, phone, email, language, type), messages(id, sender, source, original_text, original_language, owner_translation, owner_translation_language, created_at)",
       { count: "exact" },
     )
     .eq("contractor_id", contractorId)
@@ -210,17 +211,17 @@ export default async function EnquiriesPage() {
   );
 }
 
-// Spanish first, with the customer's own words one tap away.
+// The owner's language first, with the customer's own words one tap away.
 function MessageText({ message }: { message: Message }) {
-  const { original_text, original_language, spanish_translation } = message;
-  const translated = spanish_translation !== null && original_language !== "es";
+  const { original_text, original_language, owner_translation, owner_translation_language } = message;
+  const translated = owner_translation !== null && original_language !== owner_translation_language;
   return (
     <div>
       {SOURCES[message.source] && (
         <p className="text-sm font-medium text-neutral-600">{SOURCES[message.source]}</p>
       )}
-      <p lang={translated ? "es" : original_language} className="break-words whitespace-pre-wrap">
-        {translated ? spanish_translation : original_text}
+      <p lang={translated ? owner_translation_language! : original_language} className="break-words whitespace-pre-wrap">
+        {translated ? owner_translation : original_text}
       </p>
       {translated && (
         <details>

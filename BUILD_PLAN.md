@@ -15,15 +15,16 @@ MADE-UP DATA ONLY: until the new privacy note from step 6b is live, every test, 
 Done when: signed out, /owner redirects to /login; a German request with video and voice note appears in the inbox.
 
 ## 6. Transcribe and translate
+- [x] First: add owner_language to contractors (migration, default 'es', one of es, en, de, sv, fi, fr) and an "Idioma del propietario / Owner language" picker in /settings. Everywhere below, "Spanish" for the owner means the owner's language.
 - [ ] PAUSE: speech-to-text is Mistral Voxtral (model voxtral-mini-transcribe-3-0; Deepgram is the fallback only if it fails). Ask the person for their Mistral API key, add it to .env.local as MISTRAL_API_KEY (server-only), and ask them to add it in Vercel as a Secret. Pass trade terms (from the service templates) as context hints. Try the EU endpoint https://api.eu.mistral.ai first. If transcription is not available there, stop and tell the person (do not fall back to the global endpoint silently).
-- [ ] Voice notes (and video audio) are transcribed. Claude detects the language and translates every customer message into Spanish for the owner; keep original text and language in messages.
-- [ ] In /owner/solicitudes show the Spanish text, with "Ver original" to see the original.
-Done when: a German voice note shows in Spanish in the owner inbox, original one tap away.
+- [ ] Voice notes (and video audio) are transcribed. Claude detects the language and translates every customer message into the owner's language; keep original text and language in messages.
+- [ ] In /owner/solicitudes show the text in the owner's language, with "Ver original" to see the original.
+Done when: a German voice note shows in Spanish in the owner inbox, and in English after switching the owner language to English, original one tap away.
 
 ## 6b. Privacy changes (decided 24 Dec 2026: keep Anthropic's API, data leaves the EU for Claude)
 - [ ] PAUSE: ask the person for the approved privacy note (draft: "Draft privacy note" in https://claude.ai/artifact/HT81TQwsaXGfyJwFGS3iso). Put it in src/lib/request-texts.ts in all six languages and change CONSENT_VERSION in the solicitud actions file.
-- [ ] Do not send customer name, phone, email or exact address to Claude or Mistral as separate fields (free text and files may still contain them).
-- [ ] On the request form, ask customers not to photograph people or documents.
+- [x] Do not send customer name, phone, email or exact address to Claude or Mistral as separate fields (free text and files may still contain them).
+- [x] On the request form, ask customers not to photograph people or documents.
 - [ ] Scheduled deletion of requests and their files 12 months after the last contact if no quote was accepted. Show the person what it would delete before turning it on (PAUSE for their OK).
 Done when: the request form shows the new privacy note in all six languages; a test run of the deletion lists only made-up old requests.
 
@@ -55,9 +56,9 @@ Done when: `npm run check:quote` still gives 321.71 and the same quote built in 
 Done when: an accepted quote shows Aceptado for the owner.
 
 ## 12. Owner replies and call notes
-- [ ] Owner replies typed or by Spanish voice note; the customer sees it in their language on their enquiry page. Notifications for the demo: a pre-filled WhatsApp link (wa.me) the owner taps to send from their own WhatsApp.
+- [ ] Owner replies typed or by voice note in any language (detect the language each time, nothing to switch; usually the owner's language); the customer sees it in their language on their enquiry page. Notifications for the demo: a pre-filled WhatsApp link (wa.me) the owner taps to send from their own WhatsApp.
 - [ ] "Después de una llamada" voice note: Claude proposes a new quote version with the change highlighted; the owner approves before the customer sees it.
-Done when: a Spanish voice note reaches a test customer in Swedish, and a call note changes a quote line after approval.
+Done when: a Spanish voice note and an English typed reply both reach a test customer in Swedish, and a call note changes a quote line after approval.
 
 ## 12b. Feedback loop for self-improvement
 - [ ] Save the AI's draft and the owner's sent version of every estimate and quote, line by line, so edits can be counted.
@@ -65,6 +66,10 @@ Done when: a Spanish voice note reaches a test customer in Swedish, and a call n
 - [ ] On an accepted job, add "Trabajo terminado". The owner answers by voice note: hours taken and any extra materials. Claude turns it into actual hours and materials beside the quoted ones; the owner confirms.
 - [ ] Suggestions page /owner/mejoras: e.g. "Your last 5 socket jobs took 3 h, you quote 2.5 h. Change it?" Only after at least 3 similar jobs. The owner approves each one; nothing changes by itself. Log in events.
 Done when: seeded finished jobs (made-up) with longer hours produce one suggestion, and approving it changes the next draft quote.
+
+## 12c. Owner pages in the owner's language
+- [ ] Move all labels and messages on /owner, /settings and /login into one texts file (like src/lib/request-texts.ts) with es, en, de, sv, fi, fr, and show them in the owner's language. Keep Spanish as the fallback.
+Done when: switching the owner language to English turns every owner page into English, and back to Spanish.
 
 ## 13. Self-test kit
 - [ ] Create a test script file TEST_SCRIPT.md with 12 cases: each of the 6 languages, in scope and out of scope, a property manager job, a change agreed on a call. Seed whatever demo data the cases need.

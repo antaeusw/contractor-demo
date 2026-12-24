@@ -32,7 +32,7 @@ export const getOwnerContractor = cache(async () => {
   const { data: contractor, error } = await supabaseAdmin()
     .from("contractors")
     .select(
-      "id, name, slug, logo_url, primary_colour, secondary_colour, languages, hourly_rate, ohp_percent, materials_handling_percent, default_iva_percent, typical_inclusions, typical_exclusions, setting_sources",
+      "id, name, slug, logo_url, primary_colour, secondary_colour, languages, owner_language, hourly_rate, ohp_percent, materials_handling_percent, default_iva_percent, typical_inclusions, typical_exclusions, setting_sources",
     )
     .eq("owner_id", data.user.id)
     .maybeSingle();

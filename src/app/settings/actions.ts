@@ -1,10 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { LANGUAGE_CODES } from "@/lib/contractor";
 import { logEvents, OwnerError, runForOwner } from "@/lib/owner-action";
 import { getOwnerContractor } from "@/lib/owner-auth";
+import { translateAgain } from "@/lib/process-enquiry";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 const colour = z.string().regex(/^#[0-9a-f]{6}$/i);
@@ -13,6 +15,7 @@ const settingsSchema = z.object({
   primary_colour: colour,
   secondary_colour: colour,
   languages: z.array(z.enum(LANGUAGE_CODES)).min(1, "Elige al menos un idioma."),
+  owner_language: z.enum(LANGUAGE_CODES),
 });
 
 // A one-time link, so only the signed-in owner can add a logo.
@@ -47,6 +50,7 @@ export async function saveSettings(input: z.input<typeof settingsSchema>, logoPa
     if (error) throw error;
     await logEvents(contractor.id, [{ type: "settings_updated", details: values }]);
     revalidatePath("/", "layout");
+    if (values.owner_language !== contractor.owner_language) after(() => translateAgain(contractor.id));
     return logo_url;
   });
 }

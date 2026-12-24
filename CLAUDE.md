@@ -14,7 +14,7 @@ The person building this is not a developer. Explain what you did in plain words
 
 ## Product rules (always apply)
 - White label: customers only ever see the contractor's brand (name, logo, colours). Never show our product name on customer-facing pages.
-- Owner works in Spanish. Customers use their own language: at minimum es, en, de, sv, fi, fr. Keep original text and translation.
+- The owner picks their own language in /settings (owner_language, default es; any of es, en, de, sv, fi, fr). Customer messages are translated into the owner's language. The owner may type or speak in any language: detect it each time, never ask them to switch. Never hard-code Spanish as the owner's language in new code. Customers use their own language: at minimum es, en, de, sv, fi, fr. Keep original text and translation.
 - The AI never declines a job on its own: it proposes, the owner approves (and may add a referral).
 - The owner controls what each customer receives. Every customer has a contact mode: "owner only" (AI drafts, owner sends; default for existing or close customers and anyone the owner marks) or "AI assists" (default for new customers: the AI may ask follow-up questions itself). Estimates, quotes and declines always need the owner's OK unless a per-service auto-send setting says otherwise.
 - Estimates need owner review by default (auto-send is an opt-in setting per service).

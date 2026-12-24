@@ -310,6 +310,8 @@ export function RequestForm({
               {problem("description")}
             </label>
 
+            <p className="rounded-lg bg-neutral-100 px-4 py-3 text-sm">{texts.mediaPrivacy}</p>
+
             <Group title={label(texts.photos, true)} hint={texts.photosHint}>
               {ofKind("photo").length > 0 && (
                 <ul className="grid grid-cols-3 gap-2">
