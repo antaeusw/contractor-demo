@@ -12,7 +12,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 // Anyone can call these two actions, so they check everything again.
 
 const BUCKET = "enquiry-media";
-const CONSENT_VERSION = "2026-12"; // change it whenever the privacy note changes
+const CONSENT_VERSION = "2026-12-24"; // change it whenever the privacy note changes
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: ErrorText };
 class RequestError extends Error {

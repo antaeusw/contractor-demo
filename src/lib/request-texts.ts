@@ -48,7 +48,7 @@ const en = {
   no: "No",
   unsure: "Not sure",
   privacy:
-    "{name} uses your details, files and location only to answer this request and prepare your estimate. They are stored in the European Union and are not used for advertising. You can ask {name} to show, correct or delete them at any time.",
+    "{name} uses your details, files, voice note and location to answer this request and prepare your estimate. Your request is stored in the European Union. Automatic tools (AI) help to transcribe, translate and draft; {name} checks every estimate. Mistral turns voice notes into text inside the European Union. Our AI supplier Anthropic processes messages and photos outside the European Union, including in the United States, under the EU's standard contract clauses. It normally deletes them within 30 days. Your data is not used for advertising or to train AI. If no job follows, we delete it after 12 months. You can ask {name} to show, correct or delete it, or for a copy of those clauses, and you can complain to the Spanish data protection agency (AEPD).",
   consent: "I agree that {name} may use my details for this request.",
   send: "Send request",
   uploading: "Uploading {n} of {total}...",
@@ -126,7 +126,7 @@ const es: RequestTexts = {
   no: "No",
   unsure: "No lo sé",
   privacy:
-    "{name} usa tus datos, archivos y ubicación solo para responder a esta solicitud y preparar tu estimación. Se guardan en la Unión Europea y no se usan para publicidad. Puedes pedir a {name} que te los muestre, corrija o borre en cualquier momento.",
+    "{name} usa tus datos, archivos, nota de voz y ubicación para responder a esta solicitud y preparar tu estimación. Tu solicitud se guarda en la Unión Europea. Herramientas automáticas (IA) ayudan a transcribir, traducir y redactar; {name} revisa cada estimación. Mistral convierte las notas de voz en texto dentro de la Unión Europea. Nuestro proveedor de IA, Anthropic, trata los mensajes y las fotos fuera de la Unión Europea, también en Estados Unidos, con las cláusulas contractuales tipo de la UE. Normalmente los borra en un plazo de 30 días. Tus datos no se usan para publicidad ni para entrenar IA. Si no se realiza ningún trabajo, los borramos a los 12 meses. Puedes pedir a {name} que te los muestre, corrija o borre, o una copia de esas cláusulas, y puedes reclamar ante la Agencia Española de Protección de Datos (AEPD).",
   consent: "Acepto que {name} use mis datos para esta solicitud.",
   send: "Enviar solicitud",
   uploading: "Subiendo {n} de {total}...",
@@ -201,7 +201,7 @@ const de: RequestTexts = {
   no: "Nein",
   unsure: "Weiß nicht",
   privacy:
-    "{name} verwendet Ihre Angaben, Dateien und Ihren Standort nur, um diese Anfrage zu beantworten und Ihre Kostenschätzung vorzubereiten. Sie werden in der Europäischen Union gespeichert und nicht für Werbung verwendet. Sie können {name} jederzeit bitten, sie Ihnen zu zeigen, zu berichtigen oder zu löschen.",
+    "{name} verwendet Ihre Angaben, Dateien, Ihre Sprachnachricht und Ihren Standort, um diese Anfrage zu beantworten und Ihre Kostenschätzung vorzubereiten. Ihre Anfrage wird in der Europäischen Union gespeichert. Automatische Werkzeuge (KI) helfen beim Transkribieren, Übersetzen und Entwerfen; {name} prüft jede Kostenschätzung. Mistral wandelt Sprachnachrichten innerhalb der Europäischen Union in Text um. Unser KI-Anbieter Anthropic verarbeitet Nachrichten und Fotos außerhalb der Europäischen Union, auch in den Vereinigten Staaten, auf Grundlage der EU-Standardvertragsklauseln. Er löscht sie normalerweise innerhalb von 30 Tagen. Ihre Daten werden nicht für Werbung oder zum Trainieren von KI verwendet. Wenn kein Auftrag zustande kommt, löschen wir sie nach 12 Monaten. Sie können {name} bitten, sie Ihnen zu zeigen, zu berichtigen oder zu löschen oder Ihnen eine Kopie dieser Klauseln zu geben, und Sie können sich bei der spanischen Datenschutzbehörde (AEPD) beschweren.",
   consent: "Ich bin einverstanden, dass {name} meine Angaben für diese Anfrage verwendet.",
   send: "Anfrage senden",
   uploading: "{n} von {total} wird hochgeladen...",
@@ -276,7 +276,7 @@ const sv: RequestTexts = {
   no: "Nej",
   unsure: "Vet inte",
   privacy:
-    "{name} använder dina uppgifter, filer och din plats bara för att svara på den här förfrågan och ta fram din kostnadsuppskattning. De lagras inom Europeiska unionen och används inte för reklam. Du kan när som helst be {name} att visa, rätta eller radera dem.",
+    "{name} använder dina uppgifter, filer, ditt röstmeddelande och din plats för att svara på den här förfrågan och ta fram din kostnadsuppskattning. Din förfrågan lagras inom Europeiska unionen. Automatiska verktyg (AI) hjälper till att transkribera, översätta och skriva utkast; {name} kontrollerar varje uppskattning. Mistral omvandlar röstmeddelanden till text inom Europeiska unionen. Vår AI-leverantör Anthropic behandlar meddelanden och foton utanför Europeiska unionen, även i USA, enligt EU:s standardavtalsklausuler. De raderas normalt inom 30 dagar. Dina uppgifter används inte för reklam eller för att träna AI. Om det inte blir något jobb raderar vi dem efter 12 månader. Du kan be {name} att visa, rätta eller radera dem eller att ge dig en kopia av klausulerna, och du kan klaga hos den spanska dataskyddsmyndigheten (AEPD).",
   consent: "Jag godkänner att {name} använder mina uppgifter för den här förfrågan.",
   send: "Skicka förfrågan",
   uploading: "Laddar upp {n} av {total}...",
@@ -351,7 +351,7 @@ const fi: RequestTexts = {
   no: "Ei",
   unsure: "En tiedä",
   privacy:
-    "{name} käyttää tietojasi, tiedostojasi ja sijaintiasi vain tähän pyyntöön vastaamiseen ja kustannusarviosi laatimiseen. Ne säilytetään Euroopan unionissa, eikä niitä käytetä mainontaan. Voit milloin tahansa pyytää, että {name} näyttää, korjaa tai poistaa ne.",
+    "{name} käyttää tietojasi, tiedostojasi, ääniviestiäsi ja sijaintiasi tähän pyyntöön vastaamiseen ja kustannusarviosi laatimiseen. Pyyntösi säilytetään Euroopan unionissa. Automaattiset työkalut (tekoäly) auttavat litteroinnissa, kääntämisessä ja luonnosten laatimisessa; {name} tarkistaa jokaisen arvion. Mistral muuttaa ääniviestit tekstiksi Euroopan unionissa. Tekoälytoimittajamme Anthropic käsittelee viestejä ja kuvia Euroopan unionin ulkopuolella, myös Yhdysvalloissa, EU:n vakiosopimuslausekkeiden mukaisesti. Se poistaa ne yleensä 30 päivän kuluessa. Tietojasi ei käytetä mainontaan eikä tekoälyn kouluttamiseen. Jos työtä ei tehdä, poistamme tiedot 12 kuukauden kuluttua. Voit pyytää, että {name} näyttää, korjaa tai poistaa tietosi tai antaa kopion näistä lausekkeista, ja voit tehdä valituksen Espanjan tietosuojaviranomaiselle (AEPD).",
   consent: "Hyväksyn, että {name} käyttää tietojani tätä pyyntöä varten.",
   send: "Lähetä pyyntö",
   uploading: "Ladataan {n}/{total}...",
@@ -426,7 +426,7 @@ const fr: RequestTexts = {
   no: "Non",
   unsure: "Je ne sais pas",
   privacy:
-    "{name} utilise vos données, vos fichiers et votre position uniquement pour répondre à cette demande et préparer votre estimation. Ils sont conservés dans l'Union européenne et ne servent pas à la publicité. Vous pouvez à tout moment demander à {name} de les consulter, de les corriger ou de les supprimer.",
+    "{name} utilise vos données, vos fichiers, votre message vocal et votre position pour répondre à cette demande et préparer votre estimation. Votre demande est conservée dans l'Union européenne. Des outils automatiques (IA) aident à transcrire, traduire et rédiger ; {name} vérifie chaque estimation. Mistral convertit les messages vocaux en texte dans l'Union européenne. Notre fournisseur d'IA, Anthropic, traite les messages et les photos en dehors de l'Union européenne, y compris aux États-Unis, selon les clauses contractuelles types de l'UE. Il les supprime normalement sous 30 jours. Vos données ne servent ni à la publicité ni à entraîner l'IA. Si aucun chantier n'a lieu, nous les supprimons au bout de 12 mois. Vous pouvez demander à {name} de les consulter, de les corriger ou de les supprimer, ou d'obtenir une copie de ces clauses, et vous pouvez adresser une réclamation à l'autorité espagnole de protection des données (AEPD).",
   consent: "J'accepte que {name} utilise mes données pour cette demande.",
   send: "Envoyer la demande",
   uploading: "Envoi de {n} sur {total}...",

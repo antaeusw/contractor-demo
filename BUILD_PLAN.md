@@ -16,13 +16,13 @@ Done when: signed out, /owner redirects to /login; a German request with video a
 
 ## 6. Transcribe and translate
 - [x] First: add owner_language to contractors (migration, default 'es', one of es, en, de, sv, fi, fr) and an "Idioma del propietario / Owner language" picker in /settings. Everywhere below, "Spanish" for the owner means the owner's language.
-- [ ] PAUSE: speech-to-text is Mistral Voxtral (model voxtral-mini-transcribe-3-0; Deepgram is the fallback only if it fails). Ask the person for their Mistral API key, add it to .env.local as MISTRAL_API_KEY (server-only), and ask them to add it in Vercel as a Secret. Pass trade terms (from the service templates) as context hints. Try the EU endpoint https://api.eu.mistral.ai first. If transcription is not available there, stop and tell the person (do not fall back to the global endpoint silently).
-- [ ] Voice notes (and video audio) are transcribed. Claude detects the language and translates every customer message into the owner's language; keep original text and language in messages.
-- [ ] In /owner/solicitudes show the text in the owner's language, with "Ver original" to see the original.
+- [x] PAUSE: speech-to-text is Mistral Voxtral (model voxtral-mini-transcribe-3-0; Deepgram is the fallback only if it fails). Ask the person for their Mistral API key, add it to .env.local as MISTRAL_API_KEY (server-only), and ask them to add it in Vercel as a Secret. Pass trade terms (from the service templates) as context hints. Try the EU endpoint https://api.eu.mistral.ai first. If transcription is not available there, stop and tell the person (do not fall back to the global endpoint silently).
+- [x] Voice notes (and video audio) are transcribed. Claude detects the language and translates every customer message into the owner's language; keep original text and language in messages.
+- [x] In /owner/solicitudes show the text in the owner's language, with "Ver original" to see the original.
 Done when: a German voice note shows in Spanish in the owner inbox, and in English after switching the owner language to English, original one tap away.
 
 ## 6b. Privacy changes (decided 24 Dec 2026: keep Anthropic's API, data leaves the EU for Claude)
-- [ ] PAUSE: ask the person for the approved privacy note (draft: "Draft privacy note" in https://claude.ai/artifact/HT81TQwsaXGfyJwFGS3iso). Put it in src/lib/request-texts.ts in all six languages and change CONSENT_VERSION in the solicitud actions file.
+- [x] PAUSE: ask the person for the approved privacy note (draft: "Draft privacy note" in https://claude.ai/artifact/HT81TQwsaXGfyJwFGS3iso). Put it in src/lib/request-texts.ts in all six languages and change CONSENT_VERSION in the solicitud actions file.
 - [x] Do not send customer name, phone, email or exact address to Claude or Mistral as separate fields (free text and files may still contain them).
 - [x] On the request form, ask customers not to photograph people or documents.
 - [ ] Scheduled deletion of requests and their files 12 months after the last contact if no quote was accepted. Show the person what it would delete before turning it on (PAUSE for their OK).
@@ -79,3 +79,5 @@ Done when: switching the owner language to English turns every owner page into E
 
 - Step 0: nothing to try on the phone (database tool setup only).
 - Step 5: open /c/reformas-demo/solicitud, send a request in German with a video and a voice note, then log in at /login and check it is in Solicitudes and that the video and voice note play. (A request called "TEST Schritt 5" is already there.)
+- Step 6: in Solicitudes, open "TEST Sprachnachricht": the text is in Spanish and "Ver original" shows the German. In Ajustes, change the owner language to English, wait a minute and reload Solicitudes: the text is in English. Change it back. Also send one voice note from your own phone (made-up content).
+- Step 6b: open the request form, switch through the languages and check the new privacy note above the consent box.
