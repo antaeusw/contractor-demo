@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { getOwnerContractor } from "@/lib/owner-auth";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { ReadAgain } from "./read-again";
 
 export const metadata: Metadata = {
   title: "Solicitudes",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 export const instant = false;
+export const maxDuration = 300;
 
 const MAX = 30;
 const LINK_SECONDS = 60 * 60;
@@ -22,13 +24,22 @@ const LANGUAGES: Record<string, string> = {
 };
 
 type Customer = { name: string; phone: string | null; email: string | null; language: string; type: string };
-type Message = { sender: string; original_text: string; original_language: string; created_at: string };
+type Message = {
+  id: string;
+  sender: string;
+  source: "text" | "voice" | "video";
+  original_text: string;
+  original_language: string;
+  spanish_translation: string | null;
+  created_at: string;
+};
+const SOURCES = { text: null, voice: "Nota de voz", video: "Vídeo" };
 
 async function loadEnquiries(contractorId: string) {
   const { data, error, count } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, created_at, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(name, phone, email, language, type), messages(sender, original_text, original_language, created_at)",
+      "id, created_at, processing, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(name, phone, email, language, type), messages(id, sender, source, original_text, original_language, spanish_translation, created_at)",
       { count: "exact" },
     )
     .eq("contractor_id", contractorId)
@@ -105,10 +116,16 @@ export default async function EnquiriesPage() {
                   </span>
                 </summary>
                 <div className="flex flex-col gap-5 border-t border-neutral-300 p-4">
-                  {enquiry.messages.map((message) => (
-                    <p key={message.created_at} lang={message.original_language} className="break-words whitespace-pre-wrap">
-                      {message.original_text}
+                  {enquiry.processing === "working" && (
+                    <p className="rounded-lg bg-neutral-100 px-4 py-3">
+                      Transcribiendo y traduciendo. Vuelve a cargar la página en un minuto.
                     </p>
+                  )}
+                  {(enquiry.processing === "failed" || enquiry.processing === "pending") && (
+                    <ReadAgain enquiryId={enquiry.id} failed={enquiry.processing === "failed"} />
+                  )}
+                  {enquiry.messages.map((message) => (
+                    <MessageText key={message.id} message={message} />
                   ))}
 
                   {enquiry.voices.map((url) => (
@@ -190,6 +207,32 @@ export default async function EnquiriesPage() {
         })}
       </ul>
     </main>
+  );
+}
+
+// Spanish first, with the customer's own words one tap away.
+function MessageText({ message }: { message: Message }) {
+  const { original_text, original_language, spanish_translation } = message;
+  const translated = spanish_translation !== null && original_language !== "es";
+  return (
+    <div>
+      {SOURCES[message.source] && (
+        <p className="text-sm font-medium text-neutral-600">{SOURCES[message.source]}</p>
+      )}
+      <p lang={translated ? "es" : original_language} className="break-words whitespace-pre-wrap">
+        {translated ? spanish_translation : original_text}
+      </p>
+      {translated && (
+        <details>
+          <summary className="flex min-h-12 cursor-pointer items-center text-sm underline">
+            Ver original ({(LANGUAGES[original_language] ?? original_language).toLowerCase()})
+          </summary>
+          <p lang={original_language} className="border-l-4 border-neutral-300 pl-3 break-words whitespace-pre-wrap">
+            {original_text}
+          </p>
+        </details>
+      )}
+    </div>
   );
 }
 

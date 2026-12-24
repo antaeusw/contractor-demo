@@ -2,8 +2,10 @@
 
 import { createHmac, randomUUID } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { z } from "zod";
 import { enquirySchema, MEDIA, mediaType, type EnquiryInput, type MediaKind } from "@/lib/enquiry";
+import { processEnquiry } from "@/lib/process-enquiry";
 import type { ErrorText } from "@/lib/request-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -129,6 +131,8 @@ export async function sendRequest(slug: string, requestId: string, input: Enquir
     });
     // 23505: this request is already saved, for example after a lost connection.
     if (error && error.code !== "23505") throw error;
+    // The customer does not wait: transcribing and translating happens afterwards.
+    after(() => processEnquiry(id));
     return null;
   });
 }

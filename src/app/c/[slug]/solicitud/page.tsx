@@ -7,6 +7,8 @@ import { RequestForm } from "./request-form";
 
 // Wait for the contractor's brand, so nothing unbranded is ever shown.
 export const instant = false;
+// Transcribing and translating a new request runs after it is sent.
+export const maxDuration = 300;
 
 type Props = PageProps<"/c/[slug]/solicitud">;
 

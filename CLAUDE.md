@@ -9,7 +9,7 @@ The person building this is not a developer. Explain what you did in plain words
 - Next.js (App Router, TypeScript), Tailwind CSS, installable as a PWA
 - Supabase (EU region) for database, login and file storage
 - Hosted on Vercel, code on GitHub
-- Claude API for AI; a speech-to-text API for voice notes (added later)
+- Claude API for AI; Mistral Voxtral for speech-to-text of voice notes (EU endpoint api.eu.mistral.ai)
 - Secrets live in .env.local and in Vercel settings. Never commit keys.
 
 ## Product rules (always apply)
@@ -21,12 +21,16 @@ The person building this is not a developer. Explain what you did in plain words
 - Open-book quote lines, in this order: bill of materials, materials handling %, setup and clean-up, labour (hours x rate), OH&P %, IVA (21% or 10%). Then inclusions, exclusions, risks, validity date, deposit terms.
 - Test case: 3 sockets quote must total 321.71 EUR.
 - Do not issue legal invoices (Verifactu). Quotes only.
-- EU data only. Add a consent tick box wherever customer data is collected.
+- Made-up data only for now: no real customer data until the new privacy note (step 6b) is live.
+- Store customer data in the EU (Supabase EU, Vercel Frankfurt). Claude runs on Anthropic's API outside the EU, and the privacy note must say so. Mistral runs on its EU address (api.eu.mistral.ai), never api.mistral.ai.
+- Send the AI only what it needs: never pass customer name, phone, email or exact address to Claude or Mistral as separate fields.
+- In "AI assists" mode, every AI message to a customer is labelled as an automatic assistant of the contractor, in the customer's language, from the first message.
+- Add a consent tick box wherever customer data is collected.
 
 ## Way of working
 - Work through BUILD_PLAN.md in order, one step after another, without waiting between steps.
 - Before each step, read its section. After each step: run `npm run lint` and `npm run build` (both must pass), run any check the step names, commit with a clear message, push, and tick the step in BUILD_PLAN.md.
-- Database changes: add a new migration file in supabase/migrations/ and apply it with `npx supabase db push --remote` (without `--remote` this version looks for a local database). Do not ask the person to paste SQL by hand.
+- Database changes: add a new migration file in supabase/migrations/ and apply it with `npx supabase db push`. Do not ask the person to paste SQL by hand.
 - Stop and ask the person ONLY at steps marked PAUSE (keys, dashboard settings, phone checks), or if something fails twice. When you stop, say exactly what they need to do, in plain words, then carry on when they reply.
 - At the end of each step, add one line to the "Phone checks" list at the bottom of BUILD_PLAN.md saying what the person should try on their phone. They will do them in batches.
 - The person is not a developer: explain results in plain words, briefly.

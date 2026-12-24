@@ -3,6 +3,8 @@
 Work through these in order (see "Way of working" in CLAUDE.md). Tick each box when its step is committed and pushed.
 Live app: https://contractor-demo-ruddy.vercel.app (Vercel redeploys on every push to main).
 
+MADE-UP DATA ONLY: until the new privacy note from step 6b is live, every test, seed and phone check uses invented names, phone numbers, addresses, photos and voice notes. No real customer data.
+
 ## 0. One-time setup for running migrations yourself
 - [x] Move existing SQL files from supabase/ into supabase/migrations/ with timestamped names (Supabase CLI format). They are ALREADY applied in the database.
 - [x] PAUSE: ask the person to run `npx supabase login` (a browser window opens) and give you the database password for `npx supabase link`. Find the project ref from NEXT_PUBLIC_SUPABASE_URL.
@@ -13,14 +15,22 @@ Live app: https://contractor-demo-ruddy.vercel.app (Vercel redeploys on every pu
 Done when: signed out, /owner redirects to /login; a German request with video and voice note appears in the inbox.
 
 ## 6. Transcribe and translate
-- [ ] PAUSE: ask the person which speech-to-text service they have a key for (Deepgram or OpenAI). Add it to .env.local as a server-only key, and ask them to add it in Vercel as a Secret.
+- [ ] PAUSE: speech-to-text is Mistral Voxtral (model voxtral-mini-transcribe-3-0; Deepgram is the fallback only if it fails). Ask the person for their Mistral API key, add it to .env.local as MISTRAL_API_KEY (server-only), and ask them to add it in Vercel as a Secret. Pass trade terms (from the service templates) as context hints. Try the EU endpoint https://api.eu.mistral.ai first. If transcription is not available there, stop and tell the person (do not fall back to the global endpoint silently).
 - [ ] Voice notes (and video audio) are transcribed. Claude detects the language and translates every customer message into Spanish for the owner; keep original text and language in messages.
 - [ ] In /owner/solicitudes show the Spanish text, with "Ver original" to see the original.
 Done when: a German voice note shows in Spanish in the owner inbox, original one tap away.
 
+## 6b. Privacy changes (decided 24 Dec 2026: keep Anthropic's API, data leaves the EU for Claude)
+- [ ] PAUSE: ask the person for the approved privacy note (draft: "Draft privacy note" in https://claude.ai/artifact/HT81TQwsaXGfyJwFGS3iso). Put it in src/lib/request-texts.ts in all six languages and change CONSENT_VERSION in the solicitud actions file.
+- [ ] Do not send customer name, phone, email or exact address to Claude or Mistral as separate fields (free text and files may still contain them).
+- [ ] On the request form, ask customers not to photograph people or documents.
+- [ ] Scheduled deletion of requests and their files 12 months after the last contact if no quote was accepted. Show the person what it would delete before turning it on (PAUSE for their OK).
+Done when: the request form shows the new privacy note in all six languages; a test run of the deletion lists only made-up old requests.
+
 ## 7. Clarifying questions
 - [ ] After a request arrives, Claude reads it (text, transcript, photos) against the contractor's service_templates and their clarifying_questions, asks up to 3 follow-up questions in the customer's language on the customer's enquiry page (chat style), then sorts it: clear and in scope / needs a visit / out of scope.
 - [ ] Customer contact mode: add a field on customers, "owner only" or "AI assists". New customers default to "AI assists"; a customer whose phone or email already exists for this contractor defaults to "owner only"; the owner can switch it per customer in /owner/solicitudes. In "owner only" mode the AI's questions and replies are drafts in the owner queue (Enviar / Editar / Descartar) and nothing reaches the customer until the owner sends it. Add a migration.
+- [ ] Label every AI message to the customer as "automatic assistant of {contractor}" in the customer's language, from the first message (EU AI Act transparency).
 - [ ] Out of scope creates a PROPOSED decline in the owner queue. Never decline automatically.
 Done when: 3 sample requests get sensible questions; for an "owner only" customer the questions wait as drafts until you send them; the out-of-scope one is waiting in the owner queue as a proposed decline.
 
@@ -48,6 +58,13 @@ Done when: an accepted quote shows Aceptado for the owner.
 - [ ] Owner replies typed or by Spanish voice note; the customer sees it in their language on their enquiry page. Notifications for the demo: a pre-filled WhatsApp link (wa.me) the owner taps to send from their own WhatsApp.
 - [ ] "Después de una llamada" voice note: Claude proposes a new quote version with the change highlighted; the owner approves before the customer sees it.
 Done when: a Spanish voice note reaches a test customer in Swedish, and a call note changes a quote line after approval.
+
+## 12b. Feedback loop for self-improvement
+- [ ] Save the AI's draft and the owner's sent version of every estimate and quote, line by line, so edits can be counted.
+- [ ] When a quote is declined or expires, ask the owner for one reason: price, timing, chose someone else, other.
+- [ ] On an accepted job, add "Trabajo terminado". The owner answers by voice note: hours taken and any extra materials. Claude turns it into actual hours and materials beside the quoted ones; the owner confirms.
+- [ ] Suggestions page /owner/mejoras: e.g. "Your last 5 socket jobs took 3 h, you quote 2.5 h. Change it?" Only after at least 3 similar jobs. The owner approves each one; nothing changes by itself. Log in events.
+Done when: seeded finished jobs (made-up) with longer hours produce one suggestion, and approving it changes the next draft quote.
 
 ## 13. Self-test kit
 - [ ] Create a test script file TEST_SCRIPT.md with 12 cases: each of the 6 languages, in scope and out of scope, a property manager job, a change agreed on a call. Seed whatever demo data the cases need.
