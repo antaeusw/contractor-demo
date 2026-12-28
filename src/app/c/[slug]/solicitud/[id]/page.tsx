@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { brandMetadata, brandViewport } from "@/lib/brand-metadata";
@@ -35,13 +36,14 @@ async function loadEnquiry(slug: string, id: string) {
   const { data, error } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, status, processing, visit_wish, estimates(low, high, breakdown, created_at), visits(id, kind, status, slots, chosen), customers(language), contractors!inner(slug), messages(id, sender, original_text, customer_translation, photo_count, created_at)",
+      "id, status, processing, visit_wish, estimates(low, high, breakdown, created_at), visits(id, kind, status, slots, chosen), quotes(id, version, status), customers(language), contractors!inner(slug), messages(id, sender, original_text, customer_translation, photo_count, created_at)",
     )
     .eq("id", id)
     .eq("contractors.slug", slug)
     .eq("messages.status", "sent")
     .eq("estimates.status", "sent") // approved by the owner, or auto-send
     .neq("visits.status", "replaced")
+    .in("quotes.status", ["sent", "accepted"]) // never a draft
     .order("created_at", { referencedTable: "messages" })
     .maybeSingle();
   if (error) throw error;
@@ -60,6 +62,7 @@ export default async function EnquiryPage({ params }: Props) {
   const latestVisit = enquiry.visits[0] as Visit | undefined; // at most one is not replaced
   const slots = latestVisit ? openSlots(latestVisit) : [];
   const visit = latestVisit && (latestVisit.status === "booked" || slots.length > 0) ? latestVisit : null;
+  const quote = [...enquiry.quotes].sort((a, b) => a.version - b.version).at(-1);
   const canBook = enquiry.status === "estimate_sent" && !visit;
   const reading = enquiry.processing === "pending" || enquiry.processing === "working";
   const closed = enquiry.status === "declined" || enquiry.status === "closed";
@@ -92,7 +95,18 @@ export default async function EnquiryPage({ params }: Props) {
           })}
         </ol>
 
-        {estimate && (
+        {quote && (
+          <Link
+            href={`/c/${slug}/presupuesto/${quote.id}`}
+            prefetch={false}
+            className="mt-6 flex min-h-14 items-center justify-center rounded-lg px-4 text-lg font-semibold"
+            style={brandColours(contractor)}
+          >
+            {texts.quote}
+          </Link>
+        )}
+
+        {estimate && !quote && (
           <EstimateView breakdown={estimate.breakdown as Breakdown} language={language}>
             {canBook &&
               (enquiry.visit_wish ? (
@@ -117,10 +131,10 @@ export default async function EnquiryPage({ params }: Props) {
 
         {reading && <Refresh />}
         <p role="status" className="my-6 text-neutral-700">
-          {closed ? texts.ended : reading ? texts.reading : !asked && !estimate && !visit && fill(texts.waiting)}
+          {closed ? texts.ended : reading ? texts.reading : !asked && !estimate && !visit && !quote && fill(texts.waiting)}
         </p>
         {!closed && (
-          <ReplyForm slug={slug} enquiryId={enquiry.id} language={language} colours={brandColours(contractor)} open={asked && !estimate && !visit} />
+          <ReplyForm slug={slug} enquiryId={enquiry.id} language={language} colours={brandColours(contractor)} open={asked && !estimate && !visit && !quote} />
         )}
       </main>
     </>

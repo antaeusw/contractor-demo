@@ -16,7 +16,7 @@ export const money = (value: number, language: string) =>
 export const moneyRange = (low: number, high: number, language: string) =>
   low === high ? money(low, language) : `${money(low, language)} – ${money(high, language)}`;
 
-type Names = Record<QuoteLine["line_type"], string>;
+type Names = Record<QuoteLine["line_type"] | "markup", string>;
 const NAMES: Record<Language, Names> = {
   es: {
     materials: "Materiales",
@@ -25,6 +25,7 @@ const NAMES: Record<Language, Names> = {
     labour: "Mano de obra",
     ohp: "Gastos generales y beneficio",
     iva: "IVA",
+    markup: "Honorarios de gestión",
   },
   en: {
     materials: "Materials",
@@ -33,6 +34,7 @@ const NAMES: Record<Language, Names> = {
     labour: "Labour",
     ohp: "Overheads and profit",
     iva: "IVA (Spanish VAT)",
+    markup: "Management fee",
   },
   de: {
     materials: "Material",
@@ -41,6 +43,7 @@ const NAMES: Record<Language, Names> = {
     labour: "Arbeitszeit",
     ohp: "Gemeinkosten und Gewinn",
     iva: "IVA (spanische MwSt.)",
+    markup: "Verwaltungsgebühr",
   },
   sv: {
     materials: "Material",
@@ -49,6 +52,7 @@ const NAMES: Record<Language, Names> = {
     labour: "Arbete",
     ohp: "Omkostnader och vinst",
     iva: "IVA (spansk moms)",
+    markup: "Förvaltningsarvode",
   },
   fi: {
     materials: "Materiaalit",
@@ -57,6 +61,7 @@ const NAMES: Record<Language, Names> = {
     labour: "Työ",
     ohp: "Yleiskulut ja kate",
     iva: "IVA (Espanjan alv)",
+    markup: "Hallinnointipalkkio",
   },
   fr: {
     materials: "Matériaux",
@@ -65,6 +70,30 @@ const NAMES: Record<Language, Names> = {
     labour: "Main-d'œuvre",
     ohp: "Frais généraux et bénéfice",
     iva: "IVA (TVA espagnole)",
+    markup: "Honoraires de gestion",
   },
 };
 export const lineNames = (language: string) => NAMES[language as Language] ?? NAMES.es;
+
+const PIECES: Record<Language, string> = { es: "ud", en: "pcs", de: "Stk.", sv: "st", fi: "kpl", fr: "u." };
+
+// "15 m × 1,25 €" or "25 %", for the small print under a quote line.
+export function lineDetail(
+  line: { quantity: number | null; unit: string | null; unitPrice: number | null; percent: number | null },
+  language: string,
+) {
+  const number = (value: number) => value.toLocaleString(localeOf(language), { maximumFractionDigits: 4 });
+  if (line.percent !== null) return `${number(line.percent)} %`;
+  if (line.quantity === null || line.unitPrice === null) return "";
+  const unit = line.unit === "ud" ? (PIECES[language as Language] ?? "ud") : line.unit;
+  return `${number(line.quantity)} ${unit ?? ""} × ${money(line.unitPrice, language)}`;
+}
+
+// A YYYY-MM-DD date in words.
+export const showDay = (date: string, language: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString(localeOf(language), {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });

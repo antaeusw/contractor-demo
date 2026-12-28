@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { getOwnerContractor } from "@/lib/owner-auth";
 import { ownerTexts, statusText, type OwnerTexts } from "@/lib/owner-texts";
@@ -18,6 +19,7 @@ export const maxDuration = 300;
 
 const MAX = 30;
 const CAN_VISIT = ["estimating", "estimate_sent", "visit_booked"];
+const CAN_QUOTE = [...CAN_VISIT, "quote_sent", "accepted"];
 const LINK_SECONDS = 60 * 60;
 const LANGUAGES: Record<string, string> = {
   es: "Español",
@@ -181,6 +183,15 @@ export default async function EnquiriesPage() {
                         visit={(enquiry.visits[0] as Visit | undefined) ?? null}
                       />
                     </section>
+                  )}
+                  {CAN_QUOTE.includes(enquiry.status) && (
+                    <Link
+                      href={`/owner/presupuesto/${enquiry.id}`}
+                      prefetch={false}
+                      className="flex min-h-12 items-center justify-center rounded-lg bg-neutral-900 px-4 font-semibold text-white"
+                    >
+                      {t.quote}
+                    </Link>
                   )}
                   <ContactMode t={t} customerId={customer.id} mode={customer.contact_mode} />
                   <a href={`/c/${slug}/solicitud/${enquiry.id}`} target="_blank" className="py-2 underline">

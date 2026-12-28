@@ -46,9 +46,9 @@ Done when: an estimate you approve appears in German on the customer page with t
 Done when: the booking shows on both sides.
 
 ## 10. Visit notes to open-book quote
-- [ ] Owner records a voice note and photos after the visit; Claude drafts the quote using the open-book lines in CLAUDE.md, the price book and templates, plus inclusions, exclusions, risks, validity, deposit terms. Material lines show the price date.
-- [ ] Owner can edit every line; IVA 21% or 10% selector.
-- [ ] Property managers: a markup step before the quote goes to the manager's client; one approver (second approver optional field, not required).
+- [x] Owner records a voice note and photos after the visit; Claude drafts the quote using the open-book lines in CLAUDE.md, the price book and templates, plus inclusions, exclusions, risks, validity, deposit terms. Material lines show the price date.
+- [x] Owner can edit every line; IVA 21% or 10% selector.
+- [x] Property managers: a markup step before the quote goes to the manager's client; one approver (second approver optional field, not required).
 Done when: `npm run check:quote` still gives 321.71 and the same quote built in the app totals 321.71 EUR.
 
 ## 11. Quote page and one-tap accept
@@ -84,3 +84,4 @@ Done when: switching the owner language to English turns every owner page into E
 - Step 7: in Revisar, open "TEST 7 Stammkunde" and send the questions, then open "TEST 7 hors sujet", add a referral and press "Rechazar y enviar". In Solicitudes, use "Ver la página del cliente" on each to check that the customer now sees them. Also send a vague made-up request yourself and answer the questions on the customer page.
 - Step 8: in Revisar, open the estimate for "TEST 8 Brick", press "Editar", change a number, then "Aprobar y enviar". In Solicitudes, "Ver la página del cliente" should show the price range and the button "Book a visit or video call". Reject the one for "TEST 7 clear" with a referral. (These buttons need your login and have not been tested yet.)
 - Step 9: in Solicitudes, "TEST 8 Auto" should show the booked video call on 13 January at 16:00. After approving the estimate for "TEST 8 Brick", open its customer page, press "Book a visit or video call", then offer 3 times in Revisar and pick one on the customer page. (The owner side needs your login and has not been tested yet.)
+- Step 10: in Solicitudes, open a clear request, press "Presupuesto", record a visit note and press "Preparar presupuesto". Change a line, switch IVA to 10% and back, then "Aprobar y enviar" and open the customer page. (Your side needs your login: the buttons have not been tested yet.)
