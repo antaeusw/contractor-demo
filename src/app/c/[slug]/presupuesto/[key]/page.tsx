@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import { brandMetadata, brandViewport } from "@/lib/brand-metadata";
 import { getContractor } from "@/lib/contractor";
 import { loadCustomerQuote } from "@/lib/customer-quote";
-import { lineDetail, money, showDay } from "@/lib/money-texts";
+import { depositText, lineDetail, money, showDay, showMoment } from "@/lib/money-texts";
 import { REQUEST_TEXTS } from "@/lib/request-texts";
 import { BrandHeader, brandColours } from "../../brand-header";
+import { AcceptForm } from "./accept-form";
 import { MarkupForm } from "./markup-form";
 
 export const instant = false;
@@ -39,6 +40,17 @@ export default async function CustomerQuotePage({ params }: Props) {
         {quote.status === "superseded" && <p className="rounded-lg bg-amber-50 px-4 py-3">{t.quoteReplaced}</p>}
         {quote.expired && <p className="rounded-lg bg-amber-50 px-4 py-3">{t.quoteExpired}</p>}
 
+        {quote.accepted_at && (
+          <div className="rounded-lg bg-green-50 px-4 py-3">
+            <p className="font-semibold">
+              {t.acceptedBy
+                .replace("{name}", () => quote.accepted_by!)
+                .replace("{time}", showMoment(quote.accepted_at, language))}
+            </p>
+            <p>{t.accepted.replace("{name}", () => contractor.name)}</p>
+          </div>
+        )}
+
         <dl>
           {quote.lines.map((line, index) => {
             const detail = lineDetail(line, language);
@@ -69,11 +81,7 @@ export default async function CustomerQuotePage({ params }: Props) {
         <section>
           <h2 className="font-semibold">{t.deposit}</h2>
           <p className="break-words whitespace-pre-wrap">
-            {quote.deposit_percent
-              ? `${quote.deposit_percent.toLocaleString(language)} % (${money(Math.round((quote.totalCents * quote.deposit_percent) / 100) / 100, language)})`
-              : !quote.deposit_terms && t.noDeposit}
-            {quote.deposit_percent && quote.deposit_terms ? "\n" : ""}
-            {quote.deposit_terms}
+            {depositText(quote, t.noDeposit, language)}
           </p>
         </section>
         {quote.valid_until && (
@@ -81,6 +89,24 @@ export default async function CustomerQuotePage({ params }: Props) {
             {t.validUntil} <strong>{showDay(quote.valid_until, language)}</strong>
           </p>
         )}
+
+        {quote.canAccept && (
+          <AcceptForm
+            slug={slug}
+            quoteKey={key}
+            language={language}
+            colours={brandColours(contractor)}
+            name={quote.customerName}
+          />
+        )}
+        <a
+          href={`/c/${slug}/presupuesto/${key}/pdf`}
+          target="_blank"
+          className="flex min-h-12 items-center justify-center rounded-lg border border-neutral-400 px-4 font-semibold"
+        >
+          {t.downloadPdf}
+        </a>
+        <p className="text-sm text-neutral-600">{t.notInvoice}</p>
 
         {quote.isManager && quote.canAccept && (
           <MarkupForm

@@ -119,6 +119,13 @@ const en = {
   clientLink: "Link for your client",
   errMarkup: "Enter a fee between 0 and 100.",
   errQuoteClosed: "This quote can no longer be changed.",
+  accept: "Accept the quote",
+  acceptName: "Your name",
+  acceptedBy: "Accepted by {name} on {time}.",
+  accepted: "Thank you! {name} will contact you to arrange the work.",
+  downloadPdf: "PDF copy",
+  versionNumber: "Version {n}",
+  notInvoice: "This is a quote, not an invoice.",
 };
 
 export type RequestTexts = typeof en;
@@ -242,6 +249,13 @@ const es: RequestTexts = {
   clientLink: "Enlace para tu cliente",
   errMarkup: "Escribe un porcentaje entre 0 y 100.",
   errQuoteClosed: "Este presupuesto ya no se puede cambiar.",
+  accept: "Aceptar el presupuesto",
+  acceptName: "Tu nombre",
+  acceptedBy: "Aceptado por {name} el {time}.",
+  accepted: "¡Gracias! {name} te contactará para organizar el trabajo.",
+  downloadPdf: "Copia en PDF",
+  versionNumber: "Versión {n}",
+  notInvoice: "Esto es un presupuesto, no una factura.",
 };
 
 const de: RequestTexts = {
@@ -362,6 +376,13 @@ const de: RequestTexts = {
   clientLink: "Link für Ihren Kunden",
   errMarkup: "Geben Sie eine Gebühr zwischen 0 und 100 ein.",
   errQuoteClosed: "Dieses Angebot kann nicht mehr geändert werden.",
+  accept: "Angebot annehmen",
+  acceptName: "Ihr Name",
+  acceptedBy: "Angenommen von {name} am {time}.",
+  accepted: "Vielen Dank! {name} meldet sich bei Ihnen, um die Arbeiten zu planen.",
+  downloadPdf: "PDF-Kopie",
+  versionNumber: "Version {n}",
+  notInvoice: "Dies ist ein Angebot, keine Rechnung.",
 };
 
 const sv: RequestTexts = {
@@ -482,6 +503,13 @@ const sv: RequestTexts = {
   clientLink: "Länk till din kund",
   errMarkup: "Ange ett arvode mellan 0 och 100.",
   errQuoteClosed: "Offerten kan inte längre ändras.",
+  accept: "Godkänn offerten",
+  acceptName: "Ditt namn",
+  acceptedBy: "Godkänd av {name} den {time}.",
+  accepted: "Tack! {name} hör av sig för att planera arbetet.",
+  downloadPdf: "PDF-kopia",
+  versionNumber: "Version {n}",
+  notInvoice: "Detta är en offert, inte en faktura.",
 };
 
 const fi: RequestTexts = {
@@ -602,6 +630,13 @@ const fi: RequestTexts = {
   clientLink: "Linkki asiakkaallesi",
   errMarkup: "Anna palkkio väliltä 0–100.",
   errQuoteClosed: "Tarjousta ei voi enää muuttaa.",
+  accept: "Hyväksy tarjous",
+  acceptName: "Nimesi",
+  acceptedBy: "Hyväksynyt {name}, {time}.",
+  accepted: "Kiitos! {name} ottaa sinuun yhteyttä työn sopimiseksi.",
+  downloadPdf: "PDF-kopio",
+  versionNumber: "Versio {n}",
+  notInvoice: "Tämä on tarjous, ei lasku.",
 };
 
 const fr: RequestTexts = {
@@ -722,6 +757,13 @@ const fr: RequestTexts = {
   clientLink: "Lien pour votre client",
   errMarkup: "Indiquez un pourcentage entre 0 et 100.",
   errQuoteClosed: "Ce devis ne peut plus être modifié.",
+  accept: "Accepter le devis",
+  acceptName: "Votre nom",
+  acceptedBy: "Accepté par {name} le {time}.",
+  accepted: "Merci ! {name} vous contactera pour organiser les travaux.",
+  downloadPdf: "Copie PDF",
+  versionNumber: "Version {n}",
+  notInvoice: "Ceci est un devis, pas une facture.",
 };
 
 export const REQUEST_TEXTS: Record<Language, RequestTexts> = { es, en, de, sv, fi, fr };

@@ -52,7 +52,7 @@ Done when: the booking shows on both sides.
 Done when: `npm run check:quote` still gives 321.71 and the same quote built in the app totals 321.71 EUR.
 
 ## 11. Quote page and one-tap accept
-- [ ] Branded quote page in the customer's language, PDF copy, accept button recording name and time. Owner sees status Aceptado in the job log.
+- [x] Branded quote page in the customer's language, PDF copy, accept button recording name and time. Owner sees status Aceptado in the job log.
 Done when: an accepted quote shows Aceptado for the owner.
 
 ## 12. Owner replies and call notes
@@ -85,3 +85,4 @@ Done when: switching the owner language to English turns every owner page into E
 - Step 8: in Revisar, open the estimate for "TEST 8 Brick", press "Editar", change a number, then "Aprobar y enviar". In Solicitudes, "Ver la página del cliente" should show the price range and the button "Book a visit or video call". Reject the one for "TEST 7 clear" with a referral. (These buttons need your login and have not been tested yet.)
 - Step 9: in Solicitudes, "TEST 8 Auto" should show the booked video call on 13 January at 16:00. After approving the estimate for "TEST 8 Brick", open its customer page, press "Book a visit or video call", then offer 3 times in Revisar and pick one on the customer page. (The owner side needs your login and has not been tested yet.)
 - Step 10: in Solicitudes, open a clear request, press "Presupuesto", record a visit note and press "Preparar presupuesto". Change a line, switch IVA to 10% and back, then "Aprobar y enviar" and open the customer page. (Your side needs your login: the buttons have not been tested yet.)
+- Step 11: on a customer quote page press the accept button, open "PDF copy", then check that Solicitudes shows "Aceptado" with the name and time. ("TEST 8 Auto" is already accepted.)

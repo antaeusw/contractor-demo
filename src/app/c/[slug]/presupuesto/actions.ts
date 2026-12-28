@@ -43,3 +43,21 @@ export async function setMarkup(slug: string, key: string, percent: number, seco
     return null;
   });
 }
+
+// One tap: the name and the time are saved with the quote.
+export async function acceptQuote(slug: string, key: string, name: string) {
+  return run(async () => {
+    const quote = await loadCustomerQuote(slug, key);
+    if (!quote?.canAccept) return "errQuoteClosed";
+    const who = z.string().trim().min(1).max(200).safeParse(name);
+    if (!who.success) return "errName";
+    const { data, error } = await supabaseAdmin().rpc("accept_quote", {
+      p_quote: quote.id,
+      p_contractor: quote.contractorId,
+      p_name: who.data,
+      p_by_client: quote.forClient,
+    });
+    if (error) throw error;
+    return data === true ? null : "errQuoteClosed";
+  });
+}

@@ -48,11 +48,12 @@ async function loadEnquiries(contractorId: string) {
   const { data, error, count } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, created_at, processing, status, triage, triage_reason, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, visit_wish, visits(id, kind, status, slots, chosen), customers(id, contact_mode, name, phone, email, language, type), messages(id, sender, status, source, original_text, original_language, owner_translation, owner_translation_language, created_at)",
+      "id, created_at, processing, status, triage, triage_reason, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, visit_wish, visits(id, kind, status, slots, chosen), quotes(accepted_by, accepted_at), customers(id, contact_mode, name, phone, email, language, type), messages(id, sender, status, source, original_text, original_language, owner_translation, owner_translation_language, created_at)",
       { count: "exact" },
     )
     .eq("contractor_id", contractorId)
     .neq("visits.status", "replaced")
+    .eq("quotes.status", "accepted")
     .order("created_at", { ascending: false })
     .limit(MAX);
   if (error) throw error;
@@ -172,6 +173,11 @@ export default async function EnquiriesPage() {
                     </div>
                   ))}
 
+                  {enquiry.quotes.map((quote) => (
+                    <p key={quote.accepted_at} className="rounded-lg bg-green-50 px-4 py-3 font-semibold">
+                      {t.statusAccepted}: {quote.accepted_by}, {showWhen(quote.accepted_at)}
+                    </p>
+                  ))}
                   {CAN_VISIT.includes(enquiry.status) && (
                     <section>
                       <h2 className="mb-2 font-medium">{t.visitTitle}</h2>

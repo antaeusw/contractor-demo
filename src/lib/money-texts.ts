@@ -97,3 +97,27 @@ export const showDay = (date: string, language: string) =>
     year: "numeric",
     timeZone: "UTC",
   });
+
+// A moment in Spanish time, with the year.
+export const showMoment = (at: string, language: string) =>
+  new Date(at).toLocaleString(localeOf(language), {
+    timeZone: "Europe/Madrid",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+export function depositText(
+  quote: { totalCents: number; deposit_percent: number | null; deposit_terms: string | null },
+  none: string,
+  language: string,
+) {
+  const { totalCents, deposit_percent: percent, deposit_terms: terms } = quote;
+  const cents = Math.round((totalCents * (percent ?? 0)) / 100);
+  const amount = percent
+    ? `${percent.toLocaleString(localeOf(language))} % (${money(cents / 100, language)})`
+    : "";
+  return [amount, terms].filter(Boolean).join("\n") || none;
+}

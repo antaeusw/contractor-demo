@@ -24,7 +24,7 @@ export async function loadCustomerQuote(slug: string, key: string) {
   const { data, error } = await supabaseAdmin()
     .from("quotes")
     .select(
-      "id, enquiry_id, version, status, inclusions, exclusions, risks, valid_until, deposit_percent, deposit_terms, accepted_by, accepted_at, client_key, markup_percent, sent_at, quote_lines(position, line_type, description, quantity, unit, unit_price, percent, amount, price_date), enquiries!inner(status, customers(language, type, second_approver_name), contractors!inner(slug), service_templates(name))",
+      "id, enquiry_id, version, status, inclusions, exclusions, risks, valid_until, deposit_percent, deposit_terms, accepted_by, accepted_at, client_key, markup_percent, sent_at, quote_lines(position, line_type, description, quantity, unit, unit_price, percent, amount, price_date), enquiries!inner(status, contractor_id, customers(name, language, type, second_approver_name), contractors!inner(slug), service_templates(name))",
     )
     .or(`id.eq.${key},client_key.eq.${key}`)
     .eq("enquiries.contractors.slug", slug)
@@ -36,7 +36,8 @@ export async function loadCustomerQuote(slug: string, key: string) {
 
   const enquiry = data.enquiries as unknown as {
     status: string;
-    customers: { language: Language; type: string; second_approver_name: string | null };
+    contractor_id: string;
+    customers: { name: string; language: Language; type: string; second_approver_name: string | null };
     service_templates: { name: Record<string, string> } | null;
   };
   const forClient = data.client_key === key;
@@ -60,8 +61,10 @@ export async function loadCustomerQuote(slug: string, key: string) {
 
   return {
     ...data,
+    contractorId: enquiry.contractor_id,
     forClient,
     isManager: enquiry.customers.type === "property_manager" && !forClient,
+    customerName: forClient ? "" : enquiry.customers.name, // never shown to someone else's client
     secondApprover: enquiry.customers.second_approver_name,
     language,
     title: enquiry.service_templates?.name[language] ?? enquiry.service_templates?.name.es ?? null,
