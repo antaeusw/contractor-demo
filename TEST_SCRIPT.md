@@ -13,6 +13,7 @@ Each request text below can be copied. The AI does not use exactly the same word
 
 - [ ] Log in on your side.
 - [ ] In **Ajustes**, tick **Sueco** and **Finés** under "Idiomas de tus clientes" and save. Without this, cases 4 and 5 cannot be chosen by the customer.
+- [ ] Good to know: one phone can send 8 requests per hour (spam protection). Cases 1 to 8 use all 8, so if you repeat one, wait an hour or switch from wifi to mobile data.
 - [ ] Tip: keep the customer page in a private tab, and your side in a normal tab.
 
 ## 1. Spanish: from request to accepted quote (in scope)
