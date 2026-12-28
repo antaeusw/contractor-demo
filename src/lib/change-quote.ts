@@ -93,7 +93,7 @@ export async function changeQuote(contractorId: string, enquiryId: string) {
     ],
     schema,
     maxTokens: 10_000,
-    tooLongMessage: "La nota es demasiado larga.",
+    tooLongMessage: "errTooLong",
   });
 
   const work = answer.work?.length ? addHours(answer.work, owner_language) : null;

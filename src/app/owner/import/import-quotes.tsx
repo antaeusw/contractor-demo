@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ChangeEvent } from "react";
 import type { QuoteFile, Suggestion } from "@/lib/import-proposals";
+import { fillText, type OwnerTexts } from "@/lib/owner-texts";
 import { toJpeg } from "@/lib/photo";
 import { MAX_BYTES, sendFile } from "@/lib/upload-file";
 import { readUploadedQuote, startUpload } from "./actions";
@@ -18,14 +19,9 @@ type Item = {
   suggestions?: Suggestion[];
 };
 
-const STATUS = {
-  waiting: "En espera",
-  working: "Leyendo... puede tardar un par de minutos",
-  done: "Leído",
-  error: "Error",
-};
+const STATUS = { waiting: "fileWaiting", working: "readingLong", done: "fileDone", error: "fileError" } as const;
 
-async function readFile(file: File): Promise<Pick<Item, "status" | "message" | "quote" | "suggestions">> {
+async function readFile(t: OwnerTexts, file: File): Promise<Pick<Item, "status" | "message" | "quote" | "suggestions">> {
   const failed = (message: string) => ({ status: "error" as const, message });
   let extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   let body: Blob = file;
@@ -34,20 +30,20 @@ async function readFile(file: File): Promise<Pick<Item, "status" | "message" | "
     try {
       body = await toJpeg(file);
     } catch {
-      return failed("No se puede abrir la foto.");
+      return failed(t.errPhotoOpen);
     }
     extension = "jpg";
   }
   if (!["pdf", "jpg", "csv", "xlsx"].includes(extension)) {
-    return failed("Usa PDF, JPG, PNG, XLSX o CSV.");
+    return failed(t.errQuoteType);
   }
-  if (body.size > MAX_BYTES) return failed("El archivo supera los 10 MB.");
+  if (body.size > MAX_BYTES) return failed(t.errSize);
 
   const upload = await startUpload(extension);
   if (!upload.ok) return failed(upload.message);
   const { path } = upload.data;
   if (!(await sendFile("past-quotes", upload.data, body))) {
-    return failed("No se ha podido subir el archivo.");
+    return failed(t.errUpload);
   }
 
   const result = await readUploadedQuote(path);
@@ -59,7 +55,7 @@ async function readFile(file: File): Promise<Pick<Item, "status" | "message" | "
   };
 }
 
-export function ImportQuotes() {
+export function ImportQuotes({ t, language }: { t: OwnerTexts; language: string }) {
   const [items, setItems] = useState<Item[]>([]);
   const [confirmed, setConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -82,7 +78,7 @@ export function ImportQuotes() {
     const files = [...(event.target.files ?? [])];
     event.target.value = "";
     const room = MAX_FILES - items.length;
-    setMessage(files.length > room ? `Puedes subir ${MAX_FILES} archivos como máximo.` : "");
+    setMessage(files.length > room ? fillText(t.maxFiles, { n: MAX_FILES }) : "");
     setItems([
       ...items,
       ...files.slice(0, room).map((file, index) => ({
@@ -100,10 +96,10 @@ export function ImportQuotes() {
         setItems((list) => list.map((item) => (item.id === id ? { ...item, ...values } : item)));
       update({ status: "working", message: undefined });
       try {
-        update(await readFile(file));
+        update(await readFile(t, file));
       } catch (error) {
         console.error("Import failed:", error);
-        update({ status: "error", message: "Se ha perdido la conexión. Inténtalo de nuevo." });
+        update({ status: "error", message: t.errLost });
       }
     }
     setBusy(false);
@@ -113,7 +109,7 @@ export function ImportQuotes() {
     <>
       <div className="flex flex-col gap-4">
         <label className="flex min-h-14 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-neutral-400 px-4 py-4 text-center font-medium focus-within:outline-2 has-disabled:opacity-50">
-          Elegir archivos (PDF, foto, Excel o CSV)
+          {t.chooseFiles}
           <input
             type="file"
             multiple
@@ -134,7 +130,7 @@ export function ImportQuotes() {
                     role="status"
                     className={`text-sm ${item.status === "error" ? "text-red-700" : "text-neutral-600"}`}
                   >
-                    {item.message ?? STATUS[item.status]}
+                    {item.message ?? t[STATUS[item.status]]}
                   </p>
                 </div>
                 {!busy && item.status !== "done" && (
@@ -143,7 +139,7 @@ export function ImportQuotes() {
                     className="min-h-11 px-2 text-sm underline"
                     onClick={() => setItems(items.filter((other) => other.id !== item.id))}
                   >
-                    Quitar
+                    {t.remove}
                   </button>
                 )}
               </li>
@@ -159,8 +155,7 @@ export function ImportQuotes() {
             onChange={(event) => setConfirmed(event.target.checked)}
           />
           <span>
-            He quitado los datos personales de mis clientes (nombre, dirección, teléfono, email y
-            DNI). Los archivos se leen con una IA que puede procesarlos fuera de la UE.
+            {t.personalRemoved}
           </span>
         </label>
 
@@ -170,29 +165,31 @@ export function ImportQuotes() {
           onClick={start}
           className="rounded-lg bg-neutral-900 px-4 py-4 font-semibold text-white disabled:opacity-50"
         >
-          {busy ? "Leyendo..." : "Leer presupuestos"}
+          {busy ? t.readingNow : t.readQuotes}
         </button>
         {message && <p role="alert" className="text-red-700">{message}</p>}
       </div>
 
       {items.some((item) => item.status === "done") && (
         <section className="mt-10">
-          <h2 className="text-xl font-bold">Aprendido de tus presupuestos</h2>
+          <h2 className="text-xl font-bold">{t.learned}</h2>
           <p className="mb-5 text-neutral-600">
             {pending > 0
-              ? `Quedan ${pending} por revisar. Solo se guarda lo que aceptes.`
-              : "Todo revisado."}
+              ? `${fillText(t.leftToReview, { n: pending })} ${t.onlyAccepted}`
+              : t.allReviewed}
           </p>
           {items.map(
             (item) =>
               item.quote && (
                 <div key={item.id} className="mb-8">
                   <h3 className="mb-3 font-medium break-words">{item.file.name}</h3>
-                  {item.suggestions?.length === 0 && <p>No hemos encontrado nada nuevo.</p>}
+                  {item.suggestions?.length === 0 && <p>{t.nothingNew}</p>}
                   <ul className="flex flex-col gap-4">
                     {item.suggestions?.map((suggestion, index) => (
                       <ProposalCard
                         key={index}
+                        t={t}
+                        language={language}
                         suggestion={suggestion}
                         quote={item.quote!}
                         onDecided={() => setDecided((count) => count + 1)}

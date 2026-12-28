@@ -176,7 +176,7 @@ export async function draftQuote(contractorId: string, enquiryId: string) {
     content: [...pictures, { type: "text", text: JSON.stringify(facts) }],
     schema,
     maxTokens: 10_000,
-    tooLongMessage: "La nota es demasiado larga.",
+    tooLongMessage: "errTooLong",
   });
 
   const work = addHours(answer.work, contractor.owner_language);

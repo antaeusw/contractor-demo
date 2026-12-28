@@ -1,25 +1,23 @@
-import type { Metadata } from "next";
-import { requireOwner } from "@/lib/owner-auth";
+import { getOwnerContractor } from "@/lib/owner-auth";
+import { ownerTexts } from "@/lib/owner-texts";
 import { ImportQuotes } from "./import-quotes";
+import { ownerMetadata } from "@/lib/owner-page";
 
-export const metadata: Metadata = {
-  title: "Importar presupuestos",
-  robots: { index: false },
-};
+export const generateMetadata = ownerMetadata("importTitle");
 export const instant = false;
 // Reading a long PDF can take a few minutes.
 export const maxDuration = 300;
 
 export default async function ImportPage() {
-  await requireOwner();
+  const { owner_language } = await getOwnerContractor();
+  const t = ownerTexts(owner_language);
   return (
     <main className="mx-auto w-full max-w-md p-5 pb-16">
-      <h1 className="mb-2 text-2xl font-bold">Importar presupuestos</h1>
+      <h1 className="mb-2 text-2xl font-bold">{t.importTitle}</h1>
       <p className="mb-6">
-        Sube de 1 a 10 presupuestos antiguos. Leeremos tus precios y tiempos, y tú decides qué
-        guardar.
+        {t.importIntro}
       </p>
-      <ImportQuotes />
+      <ImportQuotes t={t} language={owner_language} />
     </main>
   );
 }

@@ -52,7 +52,7 @@ export async function readJobResult(contractorId: string, enquiryId: string) {
     ],
     schema,
     maxTokens: 4_000,
-    tooLongMessage: "La nota es demasiado larga.",
+    tooLongMessage: "errTooLong",
   });
   const total = answer.hours === null ? null : answer.hours * Math.max(1, answer.people);
   const actual = total === null ? null : Math.max(0, total - (answer.includes_setup ? content.setupHours : 0));

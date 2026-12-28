@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import type { Language } from "@/lib/contractor";
@@ -15,8 +14,9 @@ import { JobDone, type JobResult } from "./job-done";
 import { NoteForm } from "./note-form";
 import { QuoteEditor } from "./quote-editor";
 import { StartEmpty } from "./start-empty";
+import { ownerMetadata } from "@/lib/owner-page";
 
-export const metadata: Metadata = { title: "Presupuesto", robots: { index: false }, referrer: "no-referrer" };
+export const generateMetadata = ownerMetadata("quote");
 export const instant = false;
 export const maxDuration = 300; // writing out a voice note and drafting take a while
 

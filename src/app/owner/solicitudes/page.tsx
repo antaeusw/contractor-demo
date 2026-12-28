@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getOwnerContractor } from "@/lib/owner-auth";
 import type { Language } from "@/lib/contractor";
 import { notifyLink } from "@/lib/notify-link";
-import { ownerTexts, statusText, type OwnerTexts } from "@/lib/owner-texts";
+import { localeOf } from "@/lib/money-texts";
+import { fillText, languageName, ownerTexts, statusText, type OwnerTexts } from "@/lib/owner-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Visit } from "@/lib/visit";
 import { OfferVisit } from "../offer-visit";
@@ -12,12 +12,9 @@ import { ContactMode } from "./contact-mode";
 import { REQUEST_TEXTS } from "@/lib/request-texts";
 import { ReadAgain } from "./read-again";
 import { ReplyBox } from "./reply-box";
+import { ownerMetadata } from "@/lib/owner-page";
 
-export const metadata: Metadata = {
-  title: "Solicitudes",
-  robots: { index: false },
-  referrer: "no-referrer",
-};
+export const generateMetadata = ownerMetadata("requests");
 export const instant = false;
 export const maxDuration = 300;
 
@@ -25,15 +22,6 @@ const MAX = 30;
 const CAN_VISIT = ["estimating", "estimate_sent", "visit_booked"];
 const CAN_QUOTE = [...CAN_VISIT, "quote_sent", "accepted"];
 const LINK_SECONDS = 60 * 60;
-const LANGUAGES: Record<string, string> = {
-  es: "Español",
-  en: "Inglés",
-  de: "Alemán",
-  sv: "Sueco",
-  fi: "Finés",
-  fr: "Francés",
-};
-
 type Customer = { id: string; contact_mode: string; name: string; phone: string | null; email: string | null; language: string; type: string };
 type Message = {
   id: string;
@@ -46,7 +34,6 @@ type Message = {
   owner_translation_language: string | null;
   created_at: string;
 };
-const SOURCES = { text: null, voice: "Nota de voz", video: "Vídeo" };
 
 async function loadEnquiries(contractorId: string) {
   const { data, error, count } = await supabaseAdmin()
@@ -92,34 +79,33 @@ async function loadEnquiries(contractorId: string) {
   };
 }
 
-const showWhen = (date: string) =>
-  new Date(date).toLocaleString("es-ES", {
+const showWhen = (date: string, language: string) =>
+  new Date(date).toLocaleString(localeOf(language), {
     timeZone: "Europe/Madrid",
     day: "numeric",
     month: "short",
     hour: "2-digit",
     minute: "2-digit",
   });
-const yesNo = (value: boolean | null) => (value === null ? null : value ? "Sí" : "No");
-
 export default async function EnquiriesPage() {
   const { id, slug, name, owner_language } = await getOwnerContractor();
   const t = ownerTexts(owner_language);
+  const yesNo = (value: boolean | null) => (value === null ? null : value ? t.yes : t.no);
   const { enquiries, total } = await loadEnquiries(id);
   const notify = await Promise.all(enquiries.map((enquiry) => notifyLink({ name, slug }, enquiry.customer, enquiry.id)));
 
   return (
     <main className="mx-auto w-full max-w-2xl p-5 pb-16">
       <h1 className="mb-2 text-2xl font-bold">{t.requests} ({total})</h1>
-      {total > MAX && <p className="mb-2 text-neutral-600">Se muestran las {MAX} más recientes.</p>}
+      {total > MAX && <p className="mb-2 text-neutral-600">{fillText(t.showingNewest, { n: MAX })}</p>}
       {total === 0 && <p>{t.noRequests}</p>}
       <ul className="mt-5 flex flex-col gap-4">
         {enquiries.map((enquiry, index) => {
           const { customer } = enquiry;
           const counts = [
-            enquiry.photos.length && `${enquiry.photos.length} ${enquiry.photos.length === 1 ? "foto" : "fotos"}`,
-            enquiry.videos.length && "vídeo",
-            enquiry.voices.length && "nota de voz",
+            enquiry.photos.length && `${t.photos}: ${enquiry.photos.length}`,
+            enquiry.videos.length && t.video,
+            enquiry.voices.length && t.voiceNote,
           ].filter(Boolean);
           const place = enquiry.latitude === null ? enquiry.location : `${enquiry.latitude},${enquiry.longitude}`;
 
@@ -132,21 +118,21 @@ export default async function EnquiriesPage() {
                     {statusText(t, enquiry.status, enquiry.triage)}
                   </span>
                   <span className="block text-sm text-neutral-600">
-                    {[showWhen(enquiry.created_at), LANGUAGES[customer.language], ...counts].join(" · ")}
+                    {[showWhen(enquiry.created_at, owner_language), languageName(customer.language, owner_language), ...counts].join(" · ")}
                   </span>
                 </summary>
                 <div className="flex flex-col gap-5 border-t border-neutral-300 p-4">
                   {enquiry.processing === "working" && (
                     <p className="rounded-lg bg-neutral-100 px-4 py-3">
-                      Transcribiendo y traduciendo. Vuelve a cargar la página en un minuto.
+                      {t.stillReading}
                     </p>
                   )}
                   {(enquiry.processing === "failed" || enquiry.processing === "pending") && (
-                    <ReadAgain enquiryId={enquiry.id} failed={enquiry.processing === "failed"} />
+                    <ReadAgain t={t} enquiryId={enquiry.id} failed={enquiry.processing === "failed"} />
                   )}
                   {enquiry.triage_reason && <p className="rounded-lg bg-neutral-100 px-4 py-3">{enquiry.triage_reason}</p>}
                   {enquiry.messages.map((message) => (
-                    <MessageText key={message.id} t={t} message={message} />
+                    <MessageText key={message.id} t={t} language={owner_language} message={message} />
                   ))}
 
                   {enquiry.voices.map((url) => (
@@ -160,7 +146,7 @@ export default async function EnquiriesPage() {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={url}
-                              alt={`Foto ${number + 1}`}
+                              alt={`${t.photo} ${number + 1}`}
                               loading="lazy"
                               className="aspect-square w-full rounded-lg object-cover"
                             />
@@ -173,7 +159,7 @@ export default async function EnquiriesPage() {
                     <div key={url}>
                       <video src={url} controls playsInline preload="metadata" className="max-h-96 w-full rounded-lg bg-black" />
                       <a href={url} target="_blank" rel="noopener noreferrer" className="inline-block py-3 underline">
-                        Abrir el vídeo
+                        {t.openVideo}
                       </a>
                     </div>
                   ))}
@@ -189,7 +175,7 @@ export default async function EnquiriesPage() {
                   </a>
                   {enquiry.quotes.map((quote) => (
                     <p key={quote.accepted_at} className="rounded-lg bg-green-50 px-4 py-3 font-semibold">
-                      {t.statusAccepted}: {quote.accepted_by}, {showWhen(quote.accepted_at)}
+                      {t.statusAccepted}: {quote.accepted_by}, {showWhen(quote.accepted_at, owner_language)}
                     </p>
                   ))}
                   {CAN_VISIT.includes(enquiry.status) && (
@@ -238,11 +224,11 @@ export default async function EnquiriesPage() {
                         </a>
                       )}
                     </Fact>
-                    <Fact label="Cliente">
-                      {customer.type === "property_manager" ? "Administrador/a de fincas" : "Propietario/a"}
+                    <Fact label={t.customer}>
+                      {customer.type === "property_manager" ? t.manager : t.homeowner}
                     </Fact>
-                    <Fact label="Dirección">{enquiry.location}</Fact>
-                    <Fact label="Mapa">
+                    <Fact label={t.address}>{enquiry.location}</Fact>
+                    <Fact label={t.map}>
                       {place && (
                         <a
                           href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`}
@@ -250,16 +236,16 @@ export default async function EnquiriesPage() {
                           rel="noopener noreferrer"
                           className="underline"
                         >
-                          {enquiry.latitude === null ? "Buscar la dirección" : "Ver la ubicación enviada"}
+                          {enquiry.latitude === null ? t.searchAddress : t.seeLocation}
                         </a>
                       )}
                     </Fact>
-                    <Fact label="Planta">{enquiry.floor}</Fact>
-                    <Fact label="Ascensor">{yesNo(enquiry.has_lift)}</Fact>
-                    <Fact label="Aparcar cerca">{yesNo(enquiry.parking_nearby)}</Fact>
-                    <Fact label="Descarga">{enquiry.unloading_notes}</Fact>
-                    <Fact label="Urb. cerrada">{yesNo(enquiry.gated_community)}</Fact>
-                    <Fact label="Entrada">{enquiry.access_notes}</Fact>
+                    <Fact label={t.floor}>{enquiry.floor}</Fact>
+                    <Fact label={t.lift}>{yesNo(enquiry.has_lift)}</Fact>
+                    <Fact label={t.parking}>{yesNo(enquiry.parking_nearby)}</Fact>
+                    <Fact label={t.unloading}>{enquiry.unloading_notes}</Fact>
+                    <Fact label={t.gated}>{yesNo(enquiry.gated_community)}</Fact>
+                    <Fact label={t.entry}>{enquiry.access_notes}</Fact>
                   </dl>
                 </div>
               </details>
@@ -272,9 +258,10 @@ export default async function EnquiriesPage() {
 }
 
 // The owner's language first, with the customer's own words one tap away.
-function MessageText({ t, message }: { t: OwnerTexts; message: Message }) {
+function MessageText({ t, language, message }: { t: OwnerTexts; language: string; message: Message }) {
   const { original_text, original_language, owner_translation, owner_translation_language } = message;
   const translated = owner_translation !== null && original_language !== owner_translation_language;
+  const source = { text: null, voice: t.voiceNote, video: t.video }[message.source];
   const from = message.sender === "ai" ? t.assistant : message.sender === "owner" ? t.me : null;
   return (
     <div className={from ? "rounded-lg bg-neutral-100 px-4 py-3" : ""}>
@@ -284,16 +271,14 @@ function MessageText({ t, message }: { t: OwnerTexts; message: Message }) {
           {message.status === "draft" && ` · ${t.draft}`}
         </p>
       )}
-      {SOURCES[message.source] && (
-        <p className="text-sm font-medium text-neutral-600">{SOURCES[message.source]}</p>
-      )}
+      {source && <p className="text-sm font-medium text-neutral-600">{source}</p>}
       <p lang={translated ? owner_translation_language! : original_language} className="break-words whitespace-pre-wrap">
         {translated ? owner_translation : original_text}
       </p>
       {translated && (
         <details>
           <summary className="flex min-h-12 cursor-pointer items-center text-sm underline">
-            Ver original ({(LANGUAGES[original_language] ?? original_language).toLowerCase()})
+            {t.seeOriginal} ({languageName(original_language, language)})
           </summary>
           <p lang={original_language} className="border-l-4 border-neutral-300 pl-3 break-words whitespace-pre-wrap">
             {original_text}

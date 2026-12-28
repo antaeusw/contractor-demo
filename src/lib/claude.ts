@@ -4,6 +4,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import readExcelFile from "read-excel-file/node";
 import type { z } from "zod";
 import { OwnerError } from "./owner-action";
+import type { OwnerTexts } from "./owner-texts";
 
 const MODEL = "claude-sonnet-5-5";
 
@@ -22,9 +23,9 @@ export async function sheetToText(bytes: Buffer, extension: string) {
     text = extension === "xlsx" ? await excelToText(bytes) : csvToText(bytes);
   } catch (error) {
     console.error("Could not open the file:", error);
-    throw new OwnerError("No se puede abrir el archivo. Puede estar dañado.");
+    throw new OwnerError("errFileOpen");
   }
-  if (!text.trim()) throw new OwnerError("El archivo está vacío.");
+  if (!text.trim()) throw new OwnerError("errFileEmpty");
   return text;
 }
 
@@ -63,7 +64,7 @@ export async function askClaude<T extends z.ZodType>(request: {
   content: Anthropic.Beta.BetaContentBlockParam[];
   schema: T;
   maxTokens: number;
-  tooLongMessage: string;
+  tooLongMessage: keyof OwnerTexts;
 }): Promise<z.infer<T>> {
   try {
     const response = await new Anthropic({ timeout: 240_000, maxRetries: 1 }).beta.messages.parse({
@@ -85,16 +86,16 @@ export async function askClaude<T extends z.ZodType>(request: {
     if (error instanceof OwnerError) throw error;
     console.error("Claude could not read the file:", error);
     if (error instanceof Anthropic.AuthenticationError) {
-      throw new OwnerError("La clave de Claude no es válida.");
+      throw new OwnerError("errClaudeKey");
     }
     if (error instanceof Anthropic.RateLimitError) {
-      throw new OwnerError("Hay demasiadas peticiones. Espera un minuto y prueba de nuevo.");
+      throw new OwnerError("errBusy");
     }
     if (error instanceof Anthropic.BadRequestError) {
-      throw new OwnerError("Claude no ha aceptado el archivo. Revisa el saldo de la cuenta o prueba con otro archivo.");
+      throw new OwnerError("errClaudeRefused");
     }
     if (error instanceof Anthropic.APIError) {
-      throw new OwnerError("No se ha podido leer el archivo. Prueba de nuevo.");
+      throw new OwnerError("errClaudeFailed");
     }
     // The answer did not fit the format, usually because it was cut short.
     throw new OwnerError(request.tooLongMessage);

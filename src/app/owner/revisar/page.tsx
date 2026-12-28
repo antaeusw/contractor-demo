@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import type { Breakdown } from "@/lib/estimate";
 import { getOwnerContractor } from "@/lib/owner-auth";
@@ -9,8 +8,9 @@ import { LoseQuote } from "../lose-quote";
 import { OfferVisit } from "../offer-visit";
 import { DraftCard } from "./draft-card";
 import { EstimateCard } from "./estimate-card";
+import { ownerMetadata } from "@/lib/owner-page";
 
-export const metadata: Metadata = { title: "Revisar", robots: { index: false }, referrer: "no-referrer" };
+export const generateMetadata = ownerMetadata("review");
 export const instant = false;
 // Sorting a request again runs after the owner discards the questions.
 export const maxDuration = 300;

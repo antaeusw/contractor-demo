@@ -1,13 +1,15 @@
 import "server-only";
 import { z } from "zod";
 import { askClaude, fileContent, sheetToText } from "./claude";
+import type { Language } from "./contractor";
 import { OwnerError } from "./owner-action";
+import { AI_LANGUAGES } from "./translate";
 
 const MAX_TEXT = 200_000;
 
 const setting = z.object({
   value: z.number().nullable(),
-  reason: z.string().describe("Short explanation in Spanish of how it was found or calculated"),
+  reason: z.string().describe("Short explanation of how it was found or calculated"),
 });
 
 const quoteSchema = z.object({
@@ -27,7 +29,7 @@ const quoteSchema = z.object({
       unit: z.string().describe("ud, m2, m or h"),
       setup_cleanup_hours: z.number().nullable(),
       labour_hours_per_unit: z.number().nullable(),
-      reason: z.string().describe("Short explanation in Spanish of how the hours were found or calculated"),
+      reason: z.string().describe("Short explanation of how the hours were found or calculated"),
     }),
   ),
   materials: z.array(
@@ -35,7 +37,7 @@ const quoteSchema = z.object({
       name: z.string(),
       unit: z.string().describe("ud, m, m2, l or kg"),
       unit_price: z.number().describe("EUR per unit before IVA"),
-      reason: z.string().describe("Short note in Spanish: quantity and line total seen"),
+      reason: z.string().describe("Short note: quantity and line total seen"),
     }),
   ),
   hourly_rate: setting,
@@ -70,18 +72,19 @@ export async function readQuote(
   bytes: Buffer,
   extension: string,
   knownNames: string[],
+  ownerLanguage: Language,
 ): Promise<QuoteData> {
   const isSheet = extension === "xlsx" || extension === "csv";
   const text = isSheet ? await sheetToText(bytes, extension) : "";
   if (text.length > MAX_TEXT) {
-    throw new OwnerError("La hoja es demasiado grande. Sube solo la hoja del presupuesto.");
+    throw new OwnerError("errSheetBig");
   }
 
   return askClaude({
     schema: quoteSchema,
-    system: SYSTEM,
+    system: `${SYSTEM}\n- Write every reason in ${AI_LANGUAGES[ownerLanguage]}.`,
     maxTokens: 16_000,
-    tooLongMessage: "No se ha podido leer el presupuesto completo. Prueba con menos páginas.",
+    tooLongMessage: "errQuoteLong",
     content: [
       isSheet
         ? { type: "text", text: `<quote_file>\n${text}\n</quote_file>` }

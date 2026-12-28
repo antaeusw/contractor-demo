@@ -24,14 +24,14 @@ export async function readAgain(enquiryId: string) {
       .eq("contractor_id", (await getOwnerContractor()).id)
       .maybeSingle();
     if (error) throw error;
-    if (!data) throw new OwnerError("No se ha encontrado la solicitud.");
+    if (!data) throw new OwnerError("errNotFound");
 
     await processEnquiry(id);
     const after = await db.from("enquiries").select("processing").eq("id", id).single();
     if (after.error) throw after.error;
     revalidatePath("/owner/solicitudes");
     if (after.data.processing === "failed") {
-      throw new OwnerError("No se ha podido leer todo. Prueba de nuevo más tarde.");
+      throw new OwnerError("errReadAll");
     }
     return null;
   });

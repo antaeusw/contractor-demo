@@ -1,22 +1,34 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import { requireOwner } from "./owner-auth";
+import { getOwnerContractor } from "./owner-auth";
+import { fillText, ownerTexts, type OwnerTexts } from "./owner-texts";
 import { supabaseAdmin } from "./supabase-admin";
 
-export class OwnerError extends Error {} // its message is safe to show the owner
+// Safe to show the owner. The message is a name from owner-texts.ts, or a finished text.
+export class OwnerError extends Error {
+  constructor(
+    message: string,
+    readonly values: Record<string, string | number> = {},
+  ) {
+    super(message);
+  }
+}
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string };
 
 // Checks the owner's login, then runs the work. Next.js hides error details from the
 // browser, so send back a readable message.
 export async function runForOwner<T>(work: () => Promise<T>): Promise<Result<T>> {
-  await requireOwner();
+  const t = ownerTexts((await getOwnerContractor()).owner_language);
   try {
     return { ok: true, data: await work() };
   } catch (error) {
-    if (error instanceof OwnerError) return { ok: false, message: error.message };
+    if (error instanceof OwnerError) {
+      const known = Object.hasOwn(t, error.message) ? t[error.message as keyof OwnerTexts] : error.message;
+      return { ok: false, message: fillText(known, error.values) };
+    }
     console.error("Owner action failed:", error);
-    return { ok: false, message: "Algo ha fallado. Inténtalo de nuevo." };
+    return { ok: false, message: t.errFailed };
   }
 }
 

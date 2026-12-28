@@ -28,24 +28,24 @@ const optional = (max: number) =>
     .transform((value) => value || null);
 
 const supplierSchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre del proveedor.").max(120),
+  name: z.string().trim().min(1, "errSupplierName").max(120),
   trade: optional(80),
   contact: optional(120),
   phone: optional(40),
   email: optional(200).refine((value) => !value || z.email().safeParse(value).success, {
-    message: "El email no es válido.",
+    message: "errEmail",
   }),
   // Only web addresses, because this becomes a link.
   website: optional(500)
     .transform((value) => (value && !/^[a-z][a-z0-9+.-]*:/i.test(value) ? `https://${value}` : value))
     .refine((value) => !value || (/^https?:\/\//i.test(value) && URL.canParse(value)), {
-      message: "La web no es válida.",
+      message: "errWebsite",
     }),
   account_number: optional(80),
   discount_percent: z.coerce
-    .number("El descuento no es válido.")
-    .min(0, "El descuento debe estar entre 0 y 100.")
-    .max(100, "El descuento debe estar entre 0 y 100."),
+    .number("errDiscount")
+    .min(0, "errDiscount")
+    .max(100, "errDiscount"),
   notes: optional(2000),
 });
 
@@ -60,7 +60,7 @@ export async function saveSupplier(id: string | null, values: Record<string, str
     };
 
     const before = id ? await getSupplier(contractor.id, id) : null;
-    if (id && !before) throw new OwnerError("No se ha encontrado el proveedor.");
+    if (id && !before) throw new OwnerError("errSupplierGone");
 
     const table = supabaseAdmin().from("suppliers");
     const { data, error } = await (before
@@ -117,7 +117,7 @@ export async function readPriceList(supplierId: string, path: string, part: numb
   return runForOwner(async () => {
     const contractor = await getOwnerContractor();
     const supplier = await getSupplier(contractor.id, supplierId);
-    if (!supplier) throw new OwnerError("No se ha encontrado el proveedor.");
+    if (!supplier) throw new OwnerError("errSupplierGone");
     const extension = checkPath(path, contractor.id);
     const partNumber = z.number().int().min(0).max(100).parse(part);
 
@@ -125,9 +125,9 @@ export async function readPriceList(supplierId: string, path: string, part: numb
       downloadFile(BUCKET, path),
       loadPriceBook(contractor.id),
     ]);
-    const { parts, data } = await readPriceListPart(bytes, extension, partNumber, items);
+    const { parts, data } = await readPriceListPart(bytes, extension, partNumber, items, contractor.owner_language);
     if (partNumber === 0 && !data.is_price_list) {
-      throw new OwnerError("Este archivo no parece una tarifa de precios.");
+      throw new OwnerError("errNotList");
     }
 
     const rows: PriceRow[] = data.rows
@@ -179,7 +179,7 @@ export async function decidePrices(
     const contractor = await getOwnerContractor();
     checkPath(path, contractor.id);
     const supplier = await getSupplier(contractor.id, supplierId);
-    if (!supplier) throw new OwnerError("No se ha encontrado el proveedor.");
+    if (!supplier) throw new OwnerError("errSupplierGone");
     // Drop any extra fields the browser sent.
     const rows = acceptedRows.parse(input);
 
@@ -195,7 +195,7 @@ export async function decidePrices(
     }
 
     const price_date = validPriceDate(listDate);
-    if (!price_date) throw new OwnerError("Revisa la fecha de la tarifa.");
+    if (!price_date) throw new OwnerError("errListDate");
 
     const items = await loadPriceBook(contractor.id);
     const imported_at = new Date().toISOString();
@@ -206,10 +206,10 @@ export async function decidePrices(
       const item = row.itemId
         ? items.find(({ id }) => id === row.itemId)
         : items.find(({ name, unit }) => sameText(name, row.name) && sameText(unit, row.unit));
-      if (row.itemId && !item) throw new OwnerError(`${row.name} ya no está en tus precios.`);
+      if (row.itemId && !item) throw new OwnerError("errPriceGone", { name: row.name });
 
       const cents = netCents(row.listPrice, row.discount);
-      if (cents < 1) throw new OwnerError(`El precio neto de ${row.name} es menor de un céntimo.`);
+      if (cents < 1) throw new OwnerError("errTooCheap", { name: row.name });
 
       const id = item?.id ?? randomUUID();
       const name = item?.name ?? row.name;
@@ -221,7 +221,7 @@ export async function decidePrices(
         price_date,
         supplier_id: supplier.id,
       };
-      if (saved.has(id)) throw new OwnerError(`${name} aparece dos veces. Acepta solo una de las filas.`);
+      if (saved.has(id)) throw new OwnerError("errTwice", { name });
       saved.set(id, {
         id,
         contractor_id: contractor.id,

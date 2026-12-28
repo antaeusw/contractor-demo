@@ -1,19 +1,11 @@
 "use client";
 
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import type { Contractor, Language } from "@/lib/contractor";
+import { LANGUAGE_CODES, type Contractor, type Language } from "@/lib/contractor";
+import { languageName, type OwnerTexts } from "@/lib/owner-texts";
 import { LANGUAGE_NAMES } from "@/lib/request-texts";
 import { sendFile } from "@/lib/upload-file";
 import { saveSettings, startLogoUpload } from "./actions";
-
-const LANGUAGES = [
-  ["es", "Español"],
-  ["en", "Inglés"],
-  ["de", "Alemán"],
-  ["sv", "Sueco"],
-  ["fi", "Finés"],
-  ["fr", "Francés"],
-] as const;
 
 // Turns any picture the browser can open into a PNG of at most 512 pixels.
 async function toPng(file: File): Promise<Blob> {
@@ -40,7 +32,7 @@ async function toPng(file: File): Promise<Blob> {
 
 type Settings = Contractor & { owner_language: Language };
 
-export function SettingsForm({ contractor }: { contractor: Settings }) {
+export function SettingsForm({ t, contractor }: { t: OwnerTexts; contractor: Settings }) {
   const [form, setForm] = useState(contractor);
   const [newLogo, setNewLogo] = useState<{ blob: Blob; preview: string }>();
   const [saving, setSaving] = useState(false);
@@ -60,7 +52,7 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
       setNewLogo({ blob, preview: URL.createObjectURL(blob) });
     } catch {
       setMessage({
-        text: "No se puede usar esta imagen. Prueba con un archivo PNG o JPG.",
+        text: t.errImage,
         error: true,
       });
     }
@@ -70,11 +62,11 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
     event.preventDefault();
     const name = form.name.trim();
     if (!name) {
-      setMessage({ text: "Escribe el nombre de la empresa.", error: true });
+      setMessage({ text: t.errCompany, error: true });
       return;
     }
     if (form.languages.length === 0) {
-      setMessage({ text: "Elige al menos un idioma.", error: true });
+      setMessage({ text: t.errLanguages, error: true });
       return;
     }
 
@@ -101,11 +93,11 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
 
       setForm({ ...form, name, logo_url: result.data });
       setNewLogo(undefined);
-      setMessage({ text: "Cambios guardados." });
+      setMessage({ text: t.changesSaved });
     } catch (error) {
       console.error("Could not save settings:", error);
       setMessage({
-        text: "No se han podido guardar los cambios. Inténtalo de nuevo.",
+        text: t.errSave,
         error: true,
       });
     } finally {
@@ -119,7 +111,7 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
     <form onSubmit={save}>
       <fieldset disabled={saving} className="flex flex-col gap-7">
         <label className="flex flex-col gap-2 font-medium">
-          Nombre de la empresa
+          {t.companyName}
           <input
             className="rounded-lg border border-neutral-400 px-3 py-3 text-base font-normal"
             value={form.name}
@@ -130,16 +122,16 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
         </label>
 
         <label className="flex flex-col gap-2 font-medium">
-          Idioma del propietario / Owner language
+          {t.ownerLanguage}
           <span className="-mt-1 text-sm font-normal text-neutral-600">
-            Los mensajes de tus clientes se traducen a este idioma.
+            {t.ownerLanguageHint}
           </span>
           <select
             value={form.owner_language}
             onChange={(event) => change({ owner_language: event.target.value as Language })}
             className="min-h-12 rounded-lg border border-neutral-400 bg-white px-3 text-base font-normal"
           >
-            {LANGUAGES.map(([code]) => (
+            {LANGUAGE_CODES.map((code) => (
               <option key={code} value={code} lang={code}>
                 {LANGUAGE_NAMES[code]}
               </option>
@@ -149,13 +141,13 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
 
         <div className="flex flex-col gap-2">
           <label htmlFor="logo" className="font-medium">
-            Logotipo
+            {t.logo}
           </label>
           {logo && (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={logo}
-              alt="Logotipo actual"
+              alt={t.logo}
               className="h-28 w-28 rounded-lg border border-neutral-300 object-contain p-2"
             />
           )}
@@ -170,21 +162,21 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
 
         <div className="grid grid-cols-2 gap-4">
           <ColourPicker
-            label="Color principal"
+            label={t.primaryColour}
             value={form.primary_colour}
             onChange={(primary_colour) => change({ primary_colour })}
           />
           <ColourPicker
-            label="Color secundario"
+            label={t.secondaryColour}
             value={form.secondary_colour}
             onChange={(secondary_colour) => change({ secondary_colour })}
           />
         </div>
 
         <fieldset>
-          <legend className="mb-2 font-medium">Idiomas de tus clientes</legend>
+          <legend className="mb-2 font-medium">{t.customerLanguages}</legend>
           <div className="grid grid-cols-2 gap-x-4">
-            {LANGUAGES.map(([code, label]) => (
+            {LANGUAGE_CODES.map((code) => (
               <label key={code} className="flex min-h-12 items-center gap-3">
                 <input
                   type="checkbox"
@@ -192,20 +184,20 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
                   checked={form.languages.includes(code)}
                   onChange={(event) =>
                     change({
-                      languages: LANGUAGES.map(([c]) => c as string).filter((c) =>
+                      languages: LANGUAGE_CODES.map((c) => c as string).filter((c) =>
                         c === code ? event.target.checked : form.languages.includes(c),
                       ),
                     })
                   }
                 />
-                {label}
+                {languageName(code, contractor.owner_language)}
               </label>
             ))}
           </div>
         </fieldset>
 
         <button className="rounded-lg bg-neutral-900 px-4 py-4 font-semibold text-white disabled:opacity-60">
-          {saving ? "Guardando..." : "Guardar cambios"}
+          {saving ? t.savingNow : t.saveChanges}
         </button>
       </fieldset>
 
@@ -217,7 +209,7 @@ export function SettingsForm({ contractor }: { contractor: Settings }) {
       </p>
 
       <a href={`/c/${form.slug}`} className="inline-block py-3 underline">
-        Ver la página de tus clientes
+        {t.seeBrandPage}
       </a>
     </form>
   );

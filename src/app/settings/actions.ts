@@ -6,15 +6,16 @@ import { z } from "zod";
 import { LANGUAGE_CODES } from "@/lib/contractor";
 import { logEvents, OwnerError, runForOwner } from "@/lib/owner-action";
 import { getOwnerContractor } from "@/lib/owner-auth";
+import { rememberLanguage } from "@/lib/owner-page";
 import { translateAgain } from "@/lib/process-enquiry";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 const colour = z.string().regex(/^#[0-9a-f]{6}$/i);
 const settingsSchema = z.object({
-  name: z.string().trim().min(1, "Escribe el nombre de la empresa.").max(60),
+  name: z.string().trim().min(1, "errCompany").max(60),
   primary_colour: colour,
   secondary_colour: colour,
-  languages: z.array(z.enum(LANGUAGE_CODES)).min(1, "Elige al menos un idioma."),
+  languages: z.array(z.enum(LANGUAGE_CODES)).min(1, "errLanguages"),
   owner_language: z.enum(LANGUAGE_CODES),
 });
 
@@ -49,6 +50,7 @@ export async function saveSettings(input: z.input<typeof settingsSchema>, logoPa
     const { error } = await supabaseAdmin().from("contractors").update(values).eq("id", contractor.id);
     if (error) throw error;
     await logEvents(contractor.id, [{ type: "settings_updated", details: values }]);
+    await rememberLanguage(values.owner_language);
     revalidatePath("/", "layout");
     if (values.owner_language !== contractor.owner_language) after(() => translateAgain(contractor.id));
     return logo_url;

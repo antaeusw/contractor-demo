@@ -2,22 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import type { OwnerTexts } from "@/lib/owner-texts";
 import type { Supplier } from "@/lib/suppliers";
 import { saveSupplier } from "./actions";
 
 const FIELDS = [
-  { name: "name", label: "Nombre", required: true, maxLength: 120 },
-  { name: "trade", label: "Gremio (electricidad, pintura...)", maxLength: 80 },
-  { name: "contact", label: "Persona de contacto", maxLength: 120 },
-  { name: "phone", label: "Teléfono", type: "tel", maxLength: 40 },
-  { name: "email", label: "Email", type: "email", maxLength: 200 },
-  { name: "website", label: "Web o enlace al catálogo", inputMode: "url", maxLength: 500 },
-  { name: "account_number", label: "Número de cliente", maxLength: 80 },
+  { name: "name", label: "fieldName", required: true, maxLength: 120 },
+  { name: "trade", label: "fieldTrade", maxLength: 80 },
+  { name: "contact", label: "fieldContact", maxLength: 120 },
+  { name: "phone", label: "fieldPhone", type: "tel", maxLength: 40 },
+  { name: "email", label: null, type: "email", maxLength: 200 },
+  { name: "website", label: "fieldWebsite", inputMode: "url", maxLength: 500 },
+  { name: "account_number", label: "fieldAccount", maxLength: 80 },
 ] as const;
 
 const inputStyle = "w-full rounded-lg border border-neutral-400 px-3 py-3 text-base font-normal";
 
-export function SupplierForm({ supplier }: { supplier?: Supplier }) {
+export function SupplierForm({ t, supplier }: { t: OwnerTexts; supplier?: Supplier }) {
   const router = useRouter();
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ text: string; error?: boolean }>();
@@ -30,11 +31,11 @@ export function SupplierForm({ supplier }: { supplier?: Supplier }) {
     try {
       const result = await saveSupplier(supplier?.id ?? null, values);
       if (!result.ok) setMessage({ text: result.message, error: true });
-      else if (supplier) setMessage({ text: "Cambios guardados." });
+      else if (supplier) setMessage({ text: t.changesSaved });
       else router.push(`/owner/proveedores/${result.data}`);
     } catch (error) {
       console.error("Could not save the supplier:", error);
-      setMessage({ text: "Se ha perdido la conexión. Inténtalo de nuevo.", error: true });
+      setMessage({ text: t.errLost, error: true });
     }
     setSaving(false);
   }
@@ -43,17 +44,17 @@ export function SupplierForm({ supplier }: { supplier?: Supplier }) {
     <form onSubmit={submit} className="flex flex-col gap-4">
       {FIELDS.map(({ name, label, ...input }) => (
         <label key={name} className="flex flex-col gap-1 font-medium">
-          {label}
+          {label === null ? "Email" : t[label]}
           <input name={name} className={inputStyle} defaultValue={supplier?.[name] ?? ""} {...input} />
         </label>
       ))}
       {supplier?.website && (
         <a href={supplier.website} target="_blank" rel="noopener noreferrer" className="py-1 underline">
-          Abrir la web del proveedor
+          {t.openWebsite}
         </a>
       )}
       <label className="flex flex-col gap-1 font-medium">
-        Descuento sobre tarifa (%)
+        {t.fieldDiscount}
         <input
           name="discount_percent"
           type="number"
@@ -66,18 +67,18 @@ export function SupplierForm({ supplier }: { supplier?: Supplier }) {
           defaultValue={supplier?.discount_percent ?? 0}
         />
         <span className="text-sm font-normal text-neutral-600">
-          Se aplica a las próximas tarifas que importes. No cambia los precios ya guardados.
+          {t.discountHint}
         </span>
       </label>
       <label className="flex flex-col gap-1 font-medium">
-        Notas
+        {t.fieldNotes}
         <textarea name="notes" rows={4} maxLength={2000} className={inputStyle} defaultValue={supplier?.notes ?? ""} />
       </label>
       <button
         disabled={saving}
         className="rounded-lg bg-neutral-900 px-4 py-4 font-semibold text-white disabled:opacity-60"
       >
-        {saving ? "Guardando..." : supplier ? "Guardar cambios" : "Añadir proveedor"}
+        {saving ? t.savingNow : supplier ? t.saveChanges : t.addSupplier}
       </button>
       <p role="status" className={`min-h-6 ${message?.error ? "text-red-700" : "text-green-800"}`}>
         {message?.text}

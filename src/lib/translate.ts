@@ -37,7 +37,7 @@ export async function translate(texts: string[], target: Language) {
     content: [{ type: "text", text: JSON.stringify(texts.map((text, index) => ({ number: index + 1, text }))) }],
     schema,
     maxTokens: 16_000,
-    tooLongMessage: "Los mensajes son demasiado largos para traducirlos.",
+    tooLongMessage: "errTooLong",
   });
   return texts.map((text, index) => {
     const result = answer.messages.find(({ number }) => number === index + 1);

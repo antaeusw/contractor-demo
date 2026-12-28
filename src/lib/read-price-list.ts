@@ -1,8 +1,10 @@
 import "server-only";
 import { z } from "zod";
 import { askClaude, fileContent, sheetToText } from "./claude";
+import type { Language } from "./contractor";
 import { OwnerError } from "./owner-action";
 import type { PriceBookItem } from "./price-book";
+import { AI_LANGUAGES } from "./translate";
 
 const LINES_PER_PART = 100;
 const CONTEXT_LINES = 10;
@@ -25,7 +27,7 @@ const listSchema = z.object({
         .number()
         .nullable()
         .describe("Only if the list shows a discount for this row"),
-      note: z.string().nullable().describe("Short Spanish note if the price was converted"),
+      note: z.string().nullable().describe("Short note if the price was converted"),
     }),
   ),
 });
@@ -55,6 +57,7 @@ export async function readPriceListPart(
   extension: string,
   part: number,
   items: PriceBookItem[],
+  ownerLanguage: Language,
 ): Promise<{ parts: number; data: PriceListData }> {
   let parts = 1;
   let file;
@@ -64,7 +67,7 @@ export async function readPriceListPart(
     const lines = (await sheetToText(bytes, extension)).split(/\r?\n/).filter((line) => line.trim());
     parts = Math.ceil(lines.length / LINES_PER_PART);
     if (parts > MAX_PARTS) {
-      throw new OwnerError(`La tarifa es demasiado larga. Divídela en archivos de ${MAX_PARTS * LINES_PER_PART} filas como máximo.`);
+      throw new OwnerError("errListRows", { n: MAX_PARTS * LINES_PER_PART });
     }
     const rows = lines.slice(part * LINES_PER_PART, (part + 1) * LINES_PER_PART).join("\n");
     const context =
@@ -77,9 +80,9 @@ export async function readPriceListPart(
 
   const data = await askClaude({
     schema: listSchema,
-    system: SYSTEM,
+    system: `${SYSTEM}\n\nWrite every note in ${AI_LANGUAGES[ownerLanguage]}.`,
     maxTokens: 20_000,
-    tooLongMessage: "La tarifa es demasiado larga para leerla de una vez. Súbela en Excel o CSV, o divide el PDF.",
+    tooLongMessage: "errListLong",
     content: [
       file,
       {

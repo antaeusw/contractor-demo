@@ -99,7 +99,7 @@ export async function assessEnquiry(enquiryId: string, runStarted: string) {
     content: [...(await photos(enquiry.media_paths)), { type: "text", text: JSON.stringify(facts) }],
     schema,
     maxTokens: 8_000,
-    tooLongMessage: "La solicitud es demasiado larga.",
+    tooLongMessage: "errTooLong",
   });
 
   const questions =

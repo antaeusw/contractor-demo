@@ -19,6 +19,7 @@ import {
 import { loadPriceBook, type PriceBookItem } from "@/lib/price-book";
 import { sameText as same } from "@/lib/prices";
 import { readQuote, type QuoteData } from "@/lib/read-quote";
+import { fillText, ownerTexts } from "@/lib/owner-texts";
 import { getOwnerContractor } from "@/lib/owner-auth";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -48,8 +49,8 @@ export async function readUploadedQuote(path: string) {
     const quote = await readQuote(bytes, extension, [
       ...services.map((item) => `${item.name.es} (${item.unit})`),
       ...materials.map((item) => `${item.name} (${item.unit})`),
-    ]);
-    if (!quote.is_quote) throw new OwnerError("Este archivo no parece un presupuesto.");
+    ], contractor.owner_language);
+    if (!quote.is_quote) throw new OwnerError("errNotQuote");
 
     return {
       quoteDate: validDate(quote.quote_date),
@@ -73,7 +74,7 @@ export async function decide(
     let details: Draft = draft;
     if (accept) {
       const parsed = proposalSchema.safeParse(draft);
-      if (!parsed.success) throw new OwnerError("Revisa los datos: falta algún valor o no es válido.");
+      if (!parsed.success) throw new OwnerError("errData");
       details = parsed.data;
       await save(parsed.data, contractor, file);
     } else if (JSON.stringify(draft).length > 20_000) {
@@ -208,7 +209,11 @@ function toSuggestions(
       },
       reason,
       current: existing
-        ? `${show(existing.setup_cleanup_hours)} h de preparación y ${show(existing.labour_hours_per_unit)} h por ${existing.unit}`
+        ? fillText(ownerTexts(contractor.owner_language).currentService, {
+            setup: show(existing.setup_cleanup_hours),
+            labour: show(existing.labour_hours_per_unit),
+            unit: existing.unit,
+          })
         : null,
     });
   }

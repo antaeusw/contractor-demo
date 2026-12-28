@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import { loadSuggestions } from "@/lib/improvements";
 import { localeOf } from "@/lib/money-texts";
 import { getOwnerContractor } from "@/lib/owner-auth";
@@ -7,8 +6,9 @@ import type { QuoteContent } from "@/lib/quote-content";
 import { quoteChanges } from "@/lib/quote-diff";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { DecideButtons } from "./decide-buttons";
+import { ownerMetadata } from "@/lib/owner-page";
 
-export const metadata: Metadata = { title: "Mejoras", robots: { index: false } };
+export const generateMetadata = ownerMetadata("improvements");
 export const instant = false;
 
 export default async function ImprovementsPage() {

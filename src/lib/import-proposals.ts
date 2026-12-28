@@ -59,7 +59,7 @@ export type Draft = Exclude<Proposal, { kind: "service" }> | ServiceDraft;
 
 export type Suggestion = {
   draft: Draft;
-  reason: string; // how it was worked out, in Spanish
+  reason: string; // how it was worked out, in the owner's language
   current: string | null; // what is saved now, if accepting would replace it
 };
 

@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { OwnerNav } from "@/app/owner/owner-nav";
 import { getOwnerContractor } from "@/lib/owner-auth";
+import { ownerMetadata } from "@/lib/owner-page";
 import { ownerTexts } from "@/lib/owner-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { AutoSend } from "./auto-send";
 import { SettingsForm } from "./settings-form";
 
-export const metadata: Metadata = { title: "Ajustes", robots: { index: false } };
+export const generateMetadata = ownerMetadata("settings");
 
 // Always load the latest saved values before showing the form.
 export const instant = false;
@@ -23,17 +23,19 @@ export default async function SettingsPage() {
     .eq("contractor_id", id)
     .order("created_at");
   if (services.error) throw services.error;
+  const t = ownerTexts(owner_language);
 
   return (
-    <>
+    <div lang={owner_language} className="contents">
       <OwnerNav />
       <main className="mx-auto w-full max-w-md p-5 pb-12">
-        <h1 className="mb-6 text-2xl font-bold">Ajustes</h1>
+        <h1 className="mb-6 text-2xl font-bold">{t.settings}</h1>
         <SettingsForm
+          t={t}
           contractor={{ name, slug, logo_url, primary_colour, secondary_colour, languages, owner_language }}
         />
         <AutoSend
-          t={ownerTexts(owner_language)}
+          t={t}
           services={services.data.map((service) => ({
             id: service.id,
             name: service.name[owner_language] ?? service.name.es,
@@ -41,6 +43,6 @@ export default async function SettingsPage() {
           }))}
         />
       </main>
-    </>
+    </div>
   );
 }

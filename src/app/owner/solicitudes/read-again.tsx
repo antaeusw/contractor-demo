@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import type { OwnerTexts } from "@/lib/owner-texts";
 import { readAgain } from "./actions";
 
-export function ReadAgain({ enquiryId, failed }: { enquiryId: string; failed: boolean }) {
+export function ReadAgain({ t, enquiryId, failed }: { t: OwnerTexts; enquiryId: string; failed: boolean }) {
   const [working, start] = useTransition();
   const [message, setMessage] = useState("");
 
@@ -14,20 +15,20 @@ export function ReadAgain({ enquiryId, failed }: { enquiryId: string; failed: bo
         const result = await readAgain(enquiryId);
         if (!result.ok) setMessage(result.message);
       } catch {
-        setMessage("Se ha perdido la conexión. Inténtalo de nuevo.");
+        setMessage(t.errLost);
       }
     });
 
   return (
     <div className="rounded-lg bg-amber-100 px-4 py-3">
-      <p>{failed ? "Falta parte de la transcripción o la traducción." : "Todavía no se ha traducido."}</p>
+      <p>{failed ? t.partMissing : t.notTranslated}</p>
       <button
         type="button"
         disabled={working}
         onClick={run}
         className="min-h-12 font-semibold underline disabled:opacity-60"
       >
-        {working ? "Leyendo..." : "Transcribir y traducir"}
+        {working ? t.readingNow : t.transcribeNow}
       </button>
       <p role="status" className="text-red-800">
         {message}

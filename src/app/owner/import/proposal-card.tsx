@@ -2,29 +2,37 @@
 
 import { useState, type FormEvent } from "react";
 import type { Draft, QuoteFile, Suggestion } from "@/lib/import-proposals";
+import { lineNames } from "@/lib/money-texts";
+import { fillText, type OwnerTexts } from "@/lib/owner-texts";
 import { decide } from "./actions";
 
-const LABELS: Record<Draft["kind"], string> = {
-  service: "Servicio",
-  material: "Material",
-  hourly_rate: "Precio por hora",
-  ohp_percent: "Gastos generales y beneficio",
-  materials_handling_percent: "Gestión de materiales",
-  default_iva_percent: "IVA",
-  typical_inclusions: "Incluido normalmente",
-  typical_exclusions: "No incluido normalmente",
-};
+function labels(t: OwnerTexts, language: string): Record<Draft["kind"], string> {
+  const names = lineNames(language);
+  return {
+    service: t.kindService,
+    material: t.material,
+    hourly_rate: t.hourlyPrice,
+    ohp_percent: names.ohp,
+    materials_handling_percent: names.materials_handling,
+    default_iva_percent: "IVA",
+    typical_inclusions: t.typicalIn,
+    typical_exclusions: t.typicalOut,
+  };
+}
 
-const number = (value: number | null) =>
-  value === null ? "falta" : value.toLocaleString("es-ES", { maximumFractionDigits: 4 });
+const number = (value: number) => value.toLocaleString("es-ES", { maximumFractionDigits: 4 });
 const euros = (value: number) =>
   value.toLocaleString("es-ES", { style: "currency", currency: "EUR" });
 
 export function ProposalCard({
+  t,
+  language,
   suggestion,
   quote,
   onDecided,
 }: {
+  t: OwnerTexts;
+  language: string;
   suggestion: Suggestion;
   quote: QuoteFile;
   onDecided: () => void;
@@ -35,6 +43,7 @@ export function ProposalCard({
   const [error, setError] = useState("");
   const [result, setResult] = useState<"accept" | "ignore">();
 
+  const label = labels(t, language)[draft.kind];
   const incomplete =
     draft.kind === "service" &&
     (draft.setup_cleanup_hours === null || draft.labour_hours_per_unit === null);
@@ -53,7 +62,7 @@ export function ProposalCard({
       }
     } catch (problem) {
       console.error("Could not save the decision:", problem);
-      setError("Se ha perdido la conexión. Inténtalo de nuevo.");
+      setError(t.errLost);
     }
     setSaving(false);
   }
@@ -62,9 +71,9 @@ export function ProposalCard({
     return (
       <li className="rounded-xl border border-neutral-200 bg-neutral-50 p-4" role="status">
         <span className={result === "accept" ? "font-semibold text-green-800" : "font-semibold text-neutral-600"}>
-          {result === "accept" ? "✓ Guardado" : "Ignorado"}
+          {result === "accept" ? `✓ ${t.savedMark}` : t.ignored}
         </span>{" "}
-        · {LABELS[draft.kind]}
+        · {label}
         {"name" in draft && `: ${typeof draft.name === "string" ? draft.name : draft.name.es}`}
       </li>
     );
@@ -72,9 +81,10 @@ export function ProposalCard({
 
   return (
     <li className="rounded-xl border border-neutral-300 p-4">
-      <p className="text-sm font-medium text-neutral-600">{LABELS[draft.kind]}</p>
+      <p className="text-sm font-medium text-neutral-600">{label}</p>
       {editing ? (
         <EditForm
+          t={t}
           draft={draft}
           onCancel={() => setEditing(false)}
           onSave={(next) => {
@@ -84,16 +94,16 @@ export function ProposalCard({
         />
       ) : (
         <>
-          <Summary draft={draft} />
+          <Summary t={t} language={language} draft={draft} />
           {suggestion.reason && <p className="mt-2 text-sm text-neutral-600">{suggestion.reason}</p>}
           {suggestion.current && (
             <p className="mt-2 rounded-lg bg-amber-100 px-3 py-2 text-sm">
-              Si aceptas, sustituye a lo que tienes ahora: {suggestion.current}
+              {t.replaces}: {suggestion.current}
             </p>
           )}
           {incomplete && (
             <p className="mt-2 text-sm text-red-700">
-              Faltan horas en el presupuesto. Pulsa Editar para añadirlas.
+              {t.missingHours}
             </p>
           )}
           <div className="mt-4 grid grid-cols-3 gap-2">
@@ -103,7 +113,7 @@ export function ProposalCard({
               onClick={() => choose("accept")}
               className="min-h-12 rounded-lg bg-green-800 font-semibold text-white disabled:opacity-50"
             >
-              Aceptar
+              {t.accept}
             </button>
             <button
               type="button"
@@ -111,7 +121,7 @@ export function ProposalCard({
               onClick={() => setEditing(true)}
               className="min-h-12 rounded-lg border border-neutral-400 font-medium disabled:opacity-50"
             >
-              Editar
+              {t.edit}
             </button>
             <button
               type="button"
@@ -119,7 +129,7 @@ export function ProposalCard({
               onClick={() => choose("ignore")}
               className="min-h-12 rounded-lg border border-neutral-400 font-medium disabled:opacity-50"
             >
-              Ignorar
+              {t.ignore}
             </button>
           </div>
         </>
@@ -129,14 +139,16 @@ export function ProposalCard({
   );
 }
 
-function Summary({ draft }: { draft: Draft }) {
+function Summary({ t, language, draft }: { t: OwnerTexts; language: string; draft: Draft }) {
+  const names = lineNames(language);
+  const hours = (value: number | null) => (value === null ? t.missing : `${number(value)} h`);
   if (draft.kind === "service") {
     return (
       <>
         <p className="text-lg font-semibold break-words">{draft.name.es}</p>
-        <p>Preparación y limpieza: {number(draft.setup_cleanup_hours)} h</p>
+        <p>{names.setup_cleanup}: {hours(draft.setup_cleanup_hours)}</p>
         <p>
-          Mano de obra: {number(draft.labour_hours_per_unit)} h por {draft.unit}
+          {names.labour}: {hours(draft.labour_hours_per_unit)} {fillText(t.perUnit, { unit: draft.unit })}
         </p>
       </>
     );
@@ -146,7 +158,7 @@ function Summary({ draft }: { draft: Draft }) {
       <>
         <p className="text-lg font-semibold break-words">{draft.name}</p>
         <p>
-          {euros(draft.unit_price)} por {draft.unit}, sin IVA
+          {euros(draft.unit_price)} {fillText(t.perUnit, { unit: draft.unit })}, {t.withoutIva}
         </p>
       </>
     );
@@ -162,7 +174,7 @@ function Summary({ draft }: { draft: Draft }) {
   }
   return (
     <p className="text-lg font-semibold">
-      {draft.kind === "hourly_rate" ? `${euros(draft.value)} por hora` : `${number(draft.value)} %`}
+      {draft.kind === "hourly_rate" ? `${euros(draft.value)} / ${t.hourWord}` : `${number(draft.value)} %`}
     </p>
   );
 }
@@ -170,10 +182,12 @@ function Summary({ draft }: { draft: Draft }) {
 const inputStyle = "w-full rounded-lg border border-neutral-400 bg-white px-3 py-3 text-base font-normal";
 
 function EditForm({
+  t,
   draft,
   onSave,
   onCancel,
 }: {
+  t: OwnerTexts;
   draft: Draft;
   onSave: (draft: Draft) => void;
   onCancel: () => void;
@@ -208,7 +222,7 @@ function EditForm({
     <form onSubmit={submit} className="mt-2 flex flex-col gap-3">
       {(draft.kind === "service" || draft.kind === "material") && (
         <>
-          <Field label="Nombre">
+          <Field label={t.fieldName}>
             <input
               name="name"
               required
@@ -217,22 +231,22 @@ function EditForm({
               defaultValue={draft.kind === "service" ? draft.name.es : draft.name}
             />
           </Field>
-          <Field label="Unidad (ud, m, m2...)">
+          <Field label={t.unitHint}>
             <input name="unit" required maxLength={20} className={inputStyle} defaultValue={draft.unit} />
           </Field>
         </>
       )}
       {draft.kind === "service" && (
         <>
-          <NumberField name="setup" label="Horas de preparación y limpieza" value={draft.setup_cleanup_hours} max={1000} />
-          <NumberField name="labour" label="Horas de mano de obra por unidad" value={draft.labour_hours_per_unit} max={1000} />
+          <NumberField name="setup" label={t.setupHours} value={draft.setup_cleanup_hours} max={1000} />
+          <NumberField name="labour" label={t.labourPerUnit} value={draft.labour_hours_per_unit} max={1000} />
         </>
       )}
       {draft.kind === "material" && (
-        <NumberField name="price" label="Precio por unidad sin IVA (€)" value={draft.unit_price} max={1000000} step="0.01" />
+        <NumberField name="price" label={t.unitPrice} value={draft.unit_price} max={1000000} step="0.01" />
       )}
       {"items" in draft && (
-        <Field label="Una línea por punto">
+        <Field label={t.onePerLinePlain}>
           <textarea name="items" required rows={6} className={inputStyle} defaultValue={draft.items.join("\n")} />
         </Field>
       )}
@@ -247,7 +261,7 @@ function EditForm({
         "value" in draft && (
           <NumberField
             name="value"
-            label={draft.kind === "hourly_rate" ? "Euros por hora" : "Porcentaje"}
+            label={draft.kind === "hourly_rate" ? t.hourlyRate : t.percentage}
             value={draft.value}
             max={draft.kind === "hourly_rate" ? 10000 : 100}
             step="0.01"
@@ -255,9 +269,9 @@ function EditForm({
         )
       )}
       <div className="mt-1 grid grid-cols-2 gap-2">
-        <button className="min-h-12 rounded-lg bg-neutral-900 font-semibold text-white">Hecho</button>
+        <button className="min-h-12 rounded-lg bg-neutral-900 font-semibold text-white">{t.doneButton}</button>
         <button type="button" onClick={onCancel} className="min-h-12 rounded-lg border border-neutral-400 font-medium">
-          Cancelar
+          {t.cancel}
         </button>
       </div>
     </form>

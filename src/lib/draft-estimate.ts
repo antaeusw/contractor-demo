@@ -92,7 +92,7 @@ export async function draftEstimate(enquiryId: string) {
     ],
     schema,
     maxTokens: 8_000,
-    tooLongMessage: "La solicitud es demasiado larga.",
+    tooLongMessage: "errTooLong",
   });
 
   const range = (a: number, b: number) => [Math.max(0, Math.min(a, b)), Math.max(0, a, b)];

@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getOwnerContractor } from "@/lib/owner-auth";
+import { fillText, ownerTexts } from "@/lib/owner-texts";
 import { loadPriceBook } from "@/lib/price-book";
 import { isOldPrice, showDate, showEuros } from "@/lib/prices";
+import { ownerMetadata } from "@/lib/owner-page";
 
-export const metadata: Metadata = { title: "Precios", robots: { index: false } };
+export const generateMetadata = ownerMetadata("prices");
 export const instant = false;
 
 export default async function PriceBookPage() {
-  const items = (await loadPriceBook((await getOwnerContractor()).id)).map((item) => ({
+  const contractor = await getOwnerContractor();
+  const t = ownerTexts(contractor.owner_language);
+  const items = (await loadPriceBook(contractor.id)).map((item) => ({
     ...item,
     old: isOldPrice(item.price_date),
   }));
@@ -18,15 +21,14 @@ export default async function PriceBookPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl p-5 pb-16">
-      <h1 className="mb-2 text-2xl font-bold">Precios</h1>
-      <p className="mb-5 text-neutral-600">Precios netos de tus materiales, sin IVA.</p>
+      <h1 className="mb-2 text-2xl font-bold">{t.prices}</h1>
+      <p className="mb-5 text-neutral-600">{t.pricesIntro}</p>
       {oldCount > 0 && (
         <p className="mb-5 rounded-lg bg-amber-100 px-4 py-3">
-          {oldCount === 1 ? "1 precio tiene" : `${oldCount} precios tienen`} más de 6 meses. Pide una
-          tarifa nueva a tu proveedor.
+          {fillText(t.oldPrices, { n: oldCount })}
         </p>
       )}
-      {items.length === 0 && <p>Todavía no tienes precios.</p>}
+      {items.length === 0 && <p>{t.noPrices}</p>}
       <ul>
         {items.map((item) => (
           <li key={item.id} className="border-t border-neutral-300 py-3">
@@ -42,10 +44,10 @@ export default async function PriceBookPage() {
                   {item.supplier_name}
                 </Link>
               ) : (
-                <span className="py-1">Sin proveedor</span>
+                <span className="py-1">{t.noSupplier}</span>
               )}
               <span className={item.old ? "rounded bg-amber-100 px-2 py-1 font-medium text-amber-950" : "py-1"}>
-                {item.old && "Más de 6 meses · "}
+                {item.old && `${t.olderThanSix} · `}
                 {showDate(item.price_date)}
               </span>
             </div>
