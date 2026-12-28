@@ -25,7 +25,7 @@ Done when: a German voice note shows in Spanish in the owner inbox, and in Engli
 - [x] PAUSE: ask the person for the approved privacy note (draft: "Draft privacy note" in https://claude.ai/artifact/HT81TQwsaXGfyJwFGS3iso). Put it in src/lib/request-texts.ts in all six languages and change CONSENT_VERSION in the solicitud actions file.
 - [x] Do not send customer name, phone, email or exact address to Claude or Mistral as separate fields (free text and files may still contain them).
 - [x] On the request form, ask customers not to photograph people or documents.
-- [ ] Scheduled deletion of requests and their files 12 months after the last contact if no quote was accepted. Show the person what it would delete before turning it on (PAUSE for their OK).
+- [x] Scheduled deletion of requests and their files 12 months after the last contact if no quote was accepted. Show the person what it would delete before turning it on (PAUSE for their OK).
 Done when: the request form shows the new privacy note in all six languages; a test run of the deletion lists only made-up old requests.
 
 ## 7. Clarifying questions
