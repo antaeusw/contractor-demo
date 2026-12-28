@@ -6,6 +6,7 @@ import { z } from "zod";
 import { changeQuote } from "@/lib/change-quote";
 import type { Language } from "@/lib/contractor";
 import { draftQuote, startEmptyQuote } from "@/lib/draft-quote";
+import { readJobResult } from "@/lib/job-result";
 import { mediaType } from "@/lib/enquiry";
 import { OwnerError, runForOwner } from "@/lib/owner-action";
 import { getOwnerContractor } from "@/lib/owner-auth";
@@ -76,7 +77,7 @@ export async function saveNote(enquiryId: string, kind: string, input: string, m
     if (!body) throw new OwnerError(t.errEmpty);
     const { error } = await supabaseAdmin()
       .from("notes")
-      .insert({ enquiry_id: id, kind: z.enum(["visit", "call"]).parse(kind), body, media_paths: paths });
+      .insert({ enquiry_id: id, kind: z.enum(["visit", "call", "done"]).parse(kind), body, media_paths: paths });
     if (error) throw error;
     revalidatePath("/owner", "layout");
     return null;
@@ -87,6 +88,45 @@ export async function draftFromNotes(enquiryId: string) {
   return runForOwner(async () => {
     const { contractor, t, id } = await findJob(enquiryId);
     if (!(await draftQuote(contractor.id, id))) throw new OwnerError(t.errGone);
+    revalidatePath("/owner", "layout");
+    return null;
+  });
+}
+
+// After the job: the AI reads the hours and extra materials from the note.
+export async function readResult(enquiryId: string) {
+  return runForOwner(async () => {
+    const { contractor, t, id } = await findJob(enquiryId);
+    if (!(await readJobResult(contractor.id, id))) throw new OwnerError(t.errGone);
+    revalidatePath("/owner", "layout");
+    return null;
+  });
+}
+
+export async function confirmResult(enquiryId: string, hours: number, materials: string[]) {
+  return runForOwner(async () => {
+    const { contractor, t, id } = await findJob(enquiryId);
+    const values = {
+      actual_hours: z.number().min(0).max(10_000).parse(hours),
+      extra_materials: z.array(z.string().trim().max(300)).max(60).parse(materials).filter(Boolean),
+    };
+    const db = supabaseAdmin();
+    const { data, error } = await db
+      .from("job_results")
+      .update({ ...values, confirmed_at: new Date().toISOString() })
+      .eq("enquiry_id", id)
+      .is("confirmed_at", null)
+      .select("quoted_hours");
+    if (error) throw error;
+    if (!data.length) throw new OwnerError(t.errGone);
+    const logged = await db.from("events").insert({
+      contractor_id: contractor.id,
+      enquiry_id: id,
+      actor: "owner",
+      type: "job_finished",
+      details: { quoted_hours: data[0].quoted_hours, ...values },
+    });
+    if (logged.error) throw logged.error;
     revalidatePath("/owner", "layout");
     return null;
   });

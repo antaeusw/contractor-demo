@@ -4,6 +4,7 @@ import { signOut } from "@/app/login/actions";
 const LINKS = [
   ["/owner/solicitudes", "Solicitudes"],
   ["/owner/revisar", "Revisar"],
+  ["/owner/mejoras", "Mejoras"],
   ["/owner/proveedores", "Proveedores"],
   ["/owner/precios", "Precios"],
   ["/owner/import", "Importar"],

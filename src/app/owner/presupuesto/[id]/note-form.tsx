@@ -7,7 +7,10 @@ import type { OwnerTexts } from "@/lib/owner-texts";
 import { toJpeg } from "@/lib/photo";
 import type { RequestTexts } from "@/lib/request-texts";
 import { sendFile } from "@/lib/upload-file";
-import { changeFromNotes, draftFromNotes, saveNote, startNote } from "./actions";
+import { changeFromNotes, draftFromNotes, readResult, saveNote, startNote } from "./actions";
+
+// What the AI does once the note is saved.
+const NEXT = { visit: draftFromNotes, call: changeFromNotes, done: readResult };
 
 type File = { kind: "photo" | "voice"; blob: Blob; extension: string };
 
@@ -21,7 +24,7 @@ export function NoteForm({
   t: OwnerTexts;
   media: RequestTexts; // recorder and photo labels, in the owner's language
   enquiryId: string;
-  kind: "visit" | "call";
+  kind: keyof typeof NEXT;
 }) {
   const [text, setText] = useState("");
   const [voice, setVoice] = useState<File & { url: string }>();
@@ -60,7 +63,7 @@ export function NoteForm({
     setVoice(undefined);
     setPhotos([]);
     setStep("drafting");
-    const drafted = await (kind === "call" ? changeFromNotes : draftFromNotes)(enquiryId);
+    const drafted = await NEXT[kind](enquiryId);
     return drafted.ok ? "" : drafted.message;
   }
 
@@ -77,7 +80,7 @@ export function NoteForm({
 
   return (
     <fieldset disabled={Boolean(step)} className="flex min-w-0 flex-col gap-3">
-      <p className="text-neutral-600">{kind === "call" ? t.callHint : t.visitNoteHint}</p>
+      <p className="text-neutral-600">{{ visit: t.visitNoteHint, call: t.callHint, done: t.doneHint }[kind]}</p>
       {voice ? (
         <div className="text-center">
           <audio src={voice.url} controls className="w-full" />
@@ -125,7 +128,11 @@ export function NoteForm({
         onClick={submit}
         className="min-h-14 rounded-lg bg-neutral-900 px-4 text-lg font-semibold text-white disabled:opacity-60"
       >
-        {step === "drafting" ? t.drafting : step ? t.working : kind === "call" ? t.changeNote : t.draftQuote}
+        {step === "drafting" && kind !== "done"
+          ? t.drafting
+          : step
+            ? t.working
+            : { visit: t.draftQuote, call: t.changeNote, done: t.readNote }[kind]}
       </button>
       <p role="status" className="text-red-700 empty:hidden">
         {message}

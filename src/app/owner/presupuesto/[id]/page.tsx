@@ -10,6 +10,8 @@ import { loadPriceBook } from "@/lib/price-book";
 import type { QuoteContent } from "@/lib/quote-content";
 import { REQUEST_TEXTS } from "@/lib/request-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { LoseQuote } from "../../lose-quote";
+import { JobDone, type JobResult } from "./job-done";
 import { NoteForm } from "./note-form";
 import { QuoteEditor } from "./quote-editor";
 import { StartEmpty } from "./start-empty";
@@ -25,7 +27,7 @@ export default async function QuotePage({ params }: PageProps<"/owner/presupuest
   const { data: enquiry, error } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, status, customers(name, phone, email, language), notes(id, kind, body, created_at), quotes(id, version, status, content, sent_at, accepted_by, quote_lines(amount))",
+      "id, status, customers(name, phone, email, language), notes(id, kind, body, created_at), quotes(id, version, status, content, sent_at, accepted_by, quote_lines(amount)), job_results(quoted_hours, actual_hours, extra_materials, confirmed_at)",
     )
     .eq("id", id)
     .eq("contractor_id", contractor.id)
@@ -40,6 +42,8 @@ export default async function QuotePage({ params }: PageProps<"/owner/presupuest
   const notes = enquiry.notes
     .filter(({ kind }) => kind !== "done")
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const accepted = enquiry.quotes.find(({ status }) => status === "accepted");
+  const result = enquiry.job_results as unknown as JobResult | null;
   const current = enquiry.quotes.find(({ status }) => status === "sent");
   const kind = current ? "call" : "visit";
   const customer = enquiry.customers as unknown as { name: string; phone: string | null; email: string | null; language: string };
@@ -93,6 +97,28 @@ export default async function QuotePage({ params }: PageProps<"/owner/presupuest
         </details>
       )}
 
+      {accepted?.content && (
+        <section>
+          <h2 className="mb-2 text-lg font-semibold">{t.jobDone}</h2>
+          {!result?.confirmed_at && (
+            <NoteForm t={t} media={REQUEST_TEXTS[language]} enquiryId={enquiry.id} kind="done" />
+          )}
+          {result && (
+            <div className="mt-4">
+              <JobDone
+                key={JSON.stringify(result)}
+                t={t}
+                enquiryId={enquiry.id}
+                result={result}
+                quoted={(accepted.content as QuoteContent).materials.map(
+                  ({ description, quantity, unit }) => `${quantity} ${unit} ${description}`,
+                )}
+              />
+            </div>
+          )}
+        </section>
+      )}
+
       {open && !draft && (
         <section>
           <h2 className="mb-2 text-lg font-semibold">{current ? t.afterCall : t.visitNote}</h2>
@@ -127,6 +153,7 @@ export default async function QuotePage({ params }: PageProps<"/owner/presupuest
           </details>
         </section>
       )}
+      {open && current && <LoseQuote t={t} quoteId={current.id} open={false} />}
     </main>
   );
 }

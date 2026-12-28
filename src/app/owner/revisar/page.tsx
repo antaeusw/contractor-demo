@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { Breakdown } from "@/lib/estimate";
 import { getOwnerContractor } from "@/lib/owner-auth";
 import { ownerTexts } from "@/lib/owner-texts";
+import { spanishDate } from "@/lib/quote-content";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { LoseQuote } from "../lose-quote";
 import { OfferVisit } from "../offer-visit";
 import { DraftCard } from "./draft-card";
 import { EstimateCard } from "./estimate-card";
@@ -42,7 +45,17 @@ export default async function ReviewPage() {
     .order("created_at");
   if (visits.error) throw visits.error;
   const waiting = visits.data.filter((enquiry) => enquiry.visits.length === 0);
-  const count = data.length + estimates.data.length + waiting.length;
+  // Quotes that ran out: ask why, or send a new version.
+  const expired = await supabaseAdmin()
+    .from("quotes")
+    .select("id, enquiry_id, enquiries!inner(contractor_id, status, customers(name))")
+    .eq("status", "sent")
+    .lt("valid_until", spanishDate())
+    .eq("enquiries.contractor_id", contractor.id)
+    .eq("enquiries.status", "quote_sent")
+    .order("valid_until");
+  if (expired.error) throw expired.error;
+  const count = data.length + estimates.data.length + waiting.length + expired.data.length;
 
   return (
     <main lang={contractor.owner_language} className="mx-auto w-full max-w-2xl p-5 pb-16">
@@ -69,6 +82,18 @@ export default async function ReviewPage() {
             </li>
           );
         })}
+        {expired.data.map((quote) => (
+          <li key={quote.id} className="rounded-xl border border-neutral-300 p-4">
+            <h2 className="text-lg font-semibold break-words">
+              {(quote.enquiries as unknown as { customers: { name: string } }).customers.name}
+            </h2>
+            <p className="mb-3">{t.quoteRanOut}</p>
+            <LoseQuote t={t} quoteId={quote.id} open />
+            <Link href={`/owner/presupuesto/${quote.enquiry_id}`} prefetch={false} className="block py-3 underline">
+              {t.editAgain}
+            </Link>
+          </li>
+        ))}
         {waiting.map((enquiry) => (
           <li key={enquiry.id} className="rounded-xl border border-neutral-300 p-4">
             <h2 className="text-lg font-semibold break-words">

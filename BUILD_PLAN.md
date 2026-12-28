@@ -61,10 +61,10 @@ Done when: an accepted quote shows Aceptado for the owner.
 Done when: a Spanish voice note and an English typed reply both reach a test customer in Swedish, and a call note changes a quote line after approval.
 
 ## 12b. Feedback loop for self-improvement
-- [ ] Save the AI's draft and the owner's sent version of every estimate and quote, line by line, so edits can be counted.
-- [ ] When a quote is declined or expires, ask the owner for one reason: price, timing, chose someone else, other.
-- [ ] On an accepted job, add "Trabajo terminado". The owner answers by voice note: hours taken and any extra materials. Claude turns it into actual hours and materials beside the quoted ones; the owner confirms.
-- [ ] Suggestions page /owner/mejoras: e.g. "Your last 5 socket jobs took 3 h, you quote 2.5 h. Change it?" Only after at least 3 similar jobs. The owner approves each one; nothing changes by itself. Log in events.
+- [x] Save the AI's draft and the owner's sent version of every estimate and quote, line by line, so edits can be counted.
+- [x] When a quote is declined or expires, ask the owner for one reason: price, timing, chose someone else, other.
+- [x] On an accepted job, add "Trabajo terminado". The owner answers by voice note: hours taken and any extra materials. Claude turns it into actual hours and materials beside the quoted ones; the owner confirms.
+- [x] Suggestions page /owner/mejoras: e.g. "Your last 5 socket jobs took 3 h, you quote 2.5 h. Change it?" Only after at least 3 similar jobs. The owner approves each one; nothing changes by itself. Log in events.
 Done when: seeded finished jobs (made-up) with longer hours produce one suggestion, and approving it changes the next draft quote.
 
 ## 12c. Owner pages in the owner's language
@@ -87,3 +87,4 @@ Done when: switching the owner language to English turns every owner page into E
 - Step 10: in Solicitudes, open a clear request, press "Presupuesto", record a visit note and press "Preparar presupuesto". Change a line, switch IVA to 10% and back, then "Aprobar y enviar" and open the customer page. (Your side needs your login: the buttons have not been tested yet.)
 - Step 11: on a customer quote page press the accept button, open "PDF copy", then check that Solicitudes shows "Aceptado" with the name and time. ("TEST 8 Auto" is already accepted.)
 - Step 12: in Solicitudes, answer a customer by voice, check the text and press "Enviar", then tap "Avisar al cliente": WhatsApp opens with a ready message (use your own number as the test customer). On a sent quote, record a note under "Después de una llamada", check the yellow box with the changes, then approve. (These buttons need your login and have not been tested yet.)
+- Step 12b: open Mejoras: it suggests 1 h instead of 0.83 h per socket, from 3 made-up jobs. Press "Dejarlo igual" to keep the 321.71 test quote as it is ("Cambiar" makes new drafts use 1 h). In Revisar, "TEST 12b caducado" asks why the quote was lost. On the quote page of "TEST 8 Auto", check the hours under "Trabajo terminado" and confirm. (Not tested by click yet: needs your login.)
