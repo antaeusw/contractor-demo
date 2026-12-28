@@ -36,9 +36,9 @@ Done when: the request form shows the new privacy note in all six languages; a t
 Done when: 3 sample requests get sensible questions; for an "owner only" customer the questions wait as drafts until you send them; the out-of-scope one is waiting in the owner queue as a proposed decline.
 
 ## 8. Estimate and owner review
-- [ ] For clear in-scope requests, draft an estimate: price range plus high-level breakdown in the open-book lines, from the price book and templates.
-- [ ] Owner queue /owner/revisar: Aprobar / Editar / Rechazar (with optional referral text). Auto-send setting per service, OFF by default.
-- [ ] Approved estimate appears on the customer's enquiry page in their language with a button "Book a visit or video call".
+- [x] For clear in-scope requests, draft an estimate: price range plus high-level breakdown in the open-book lines, from the price book and templates.
+- [x] Owner queue /owner/revisar: Aprobar / Editar / Rechazar (with optional referral text). Auto-send setting per service, OFF by default.
+- [x] Approved estimate appears on the customer's enquiry page in their language with a button "Book a visit or video call".
 Done when: an estimate you approve appears in German on the customer page with the booking button.
 
 ## 9. Visit booking
@@ -82,3 +82,4 @@ Done when: switching the owner language to English turns every owner page into E
 - Step 6: in Solicitudes, open "TEST Sprachnachricht": the text is in Spanish and "Ver original" shows the German. In Ajustes, change the owner language to English, wait a minute and reload Solicitudes: the text is in English. Change it back. Also send one voice note from your own phone (made-up content).
 - Step 6b: open the request form, switch through the languages and check the new privacy note above the consent box.
 - Step 7: in Revisar, open "TEST 7 Stammkunde" and send the questions, then open "TEST 7 hors sujet", add a referral and press "Rechazar y enviar". In Solicitudes, use "Ver la página del cliente" on each to check that the customer now sees them. Also send a vague made-up request yourself and answer the questions on the customer page.
+- Step 8: in Revisar, open the estimate for "TEST 8 Brick", press "Editar", change a number, then "Aprobar y enviar". In Solicitudes, "Ver la página del cliente" should show the price range and the button "Book a visit or video call". Reject the one for "TEST 7 clear" with a referral. (These buttons need your login and have not been tested yet.)

@@ -109,7 +109,7 @@ async function findOpenEnquiry(slug: string, requestId: string) {
     .single();
   if (error) throw error;
   const { language } = data.customers as unknown as { language: string };
-  return { id, language, folder: `${contractorId}/${id}` };
+  return { id, contractorId, language, folder: `${contractorId}/${id}` };
 }
 
 // A reply on the customer's page: upload links first, then the reply itself.
@@ -185,6 +185,28 @@ export async function sendRequest(slug: string, requestId: string, input: Enquir
     if (error && error.code !== "23505") throw error;
     // The customer does not wait: transcribing and translating happens afterwards.
     after(() => processEnquiry(id));
+    return null;
+  });
+}
+
+// The customer wants to book. The owner then offers times.
+export async function askForVisit(slug: string, requestId: string, wish: string) {
+  return run(async () => {
+    await limit(`reply:${await visitor()}`, 30, 60);
+    const { id, contractorId } = await findOpenEnquiry(slug, requestId);
+    const db = supabaseAdmin();
+    const { data, error } = await db
+      .from("enquiries")
+      .update({ visit_wish: z.enum(["visit", "video"]).parse(wish), visit_wished_at: new Date().toISOString() })
+      .eq("id", id)
+      .eq("status", "estimate_sent")
+      .select("id");
+    if (error) throw error;
+    if (!data.length) throw new Error("No estimate to book for");
+    const logged = await db
+      .from("events")
+      .insert({ contractor_id: contractorId, enquiry_id: id, actor: "customer", type: "visit_wished", details: { wish } });
+    if (logged.error) throw logged.error;
     return null;
   });
 }

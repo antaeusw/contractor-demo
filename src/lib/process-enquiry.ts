@@ -1,6 +1,7 @@
 import "server-only";
 import { assessEnquiry } from "./assess-enquiry";
 import type { Language } from "./contractor";
+import { draftEstimate } from "./draft-estimate";
 import { supabaseAdmin } from "./supabase-admin";
 import { transcribe } from "./transcribe";
 import { translate } from "./translate";
@@ -31,7 +32,10 @@ export async function processEnquiry(enquiryId: string) {
     ok = await transcribeFiles(enquiry.id, enquiry.contractor_id, enquiry.media_paths, language);
     const owner = enquiry.contractors as unknown as { owner_language: Language };
     await translateMessages(enquiry.id, owner.owner_language);
-    if (ok) await assessEnquiry(enquiry.id, enquiry.processing_started_at);
+    if (ok) {
+      await assessEnquiry(enquiry.id, enquiry.processing_started_at);
+      await draftEstimate(enquiry.id);
+    }
   } catch (problem) {
     console.error("Could not read the request:", problem);
     ok = false;

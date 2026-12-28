@@ -54,3 +54,21 @@ export async function saveSettings(input: z.input<typeof settingsSchema>, logoPa
     return logo_url;
   });
 }
+
+// Off by default: the owner may let one service send its estimates without review.
+export async function setAutoSend(serviceId: string, on: boolean) {
+  return runForOwner(async () => {
+    const contractor = await getOwnerContractor();
+    const { data, error } = await supabaseAdmin()
+      .from("service_templates")
+      .update({ auto_send_estimates: z.boolean().parse(on) })
+      .eq("id", z.uuid().parse(serviceId))
+      .eq("contractor_id", contractor.id)
+      .select("id")
+      .single();
+    if (error) throw error;
+    await logEvents(contractor.id, [{ type: "auto_send_changed", details: { service_id: data.id, on } }]);
+    revalidatePath("/settings");
+    return null;
+  });
+}

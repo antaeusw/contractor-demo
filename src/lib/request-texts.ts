@@ -86,6 +86,14 @@ const en = {
   errAnswer: "Write an answer, or add a photo or voice note.",
   photoCount: "Photos: {n}",
   ended: "This request is closed.",
+  estimate: "Your estimate",
+  estimateNote: "A first price range, IVA included. The final price comes in your quote, after we have seen the job.",
+  notes: "What it is based on",
+  bookVisit: "Book a visit or video call",
+  atHome: "Visit at home",
+  byVideo: "Video call",
+  wishSent: "Thank you. {name} will offer you some times here.",
+  declineText: "Thank you for your request. Unfortunately {name} cannot take on this job.",
 };
 
 export type RequestTexts = typeof en;
@@ -176,6 +184,14 @@ const es: RequestTexts = {
   errAnswer: "Escribe una respuesta, o añade una foto o una nota de voz.",
   photoCount: "Fotos: {n}",
   ended: "Esta solicitud está cerrada.",
+  estimate: "Tu estimación",
+  estimateNote: "Un primer rango de precio, IVA incluido. El precio final irá en tu presupuesto, después de ver el trabajo.",
+  notes: "En qué se basa",
+  bookVisit: "Reservar visita o videollamada",
+  atHome: "Visita en casa",
+  byVideo: "Videollamada",
+  wishSent: "Gracias. {name} te propondrá aquí varias horas.",
+  declineText: "Gracias por tu solicitud. Lamentablemente, {name} no puede encargarse de este trabajo.",
 };
 
 const de: RequestTexts = {
@@ -263,6 +279,14 @@ const de: RequestTexts = {
   errAnswer: "Schreiben Sie eine Antwort oder fügen Sie ein Foto oder eine Sprachnachricht hinzu.",
   photoCount: "Fotos: {n}",
   ended: "Diese Anfrage ist geschlossen.",
+  estimate: "Ihre Kostenschätzung",
+  estimateNote: "Eine erste Preisspanne inklusive IVA. Den endgültigen Preis nennt Ihr Angebot, nachdem wir den Auftrag gesehen haben.",
+  notes: "Grundlage der Schätzung",
+  bookVisit: "Besuch oder Videoanruf buchen",
+  atHome: "Besuch vor Ort",
+  byVideo: "Videoanruf",
+  wishSent: "Danke. {name} schlägt Ihnen hier Termine vor.",
+  declineText: "Danke für Ihre Anfrage. Leider kann {name} diesen Auftrag nicht übernehmen.",
 };
 
 const sv: RequestTexts = {
@@ -350,6 +374,14 @@ const sv: RequestTexts = {
   errAnswer: "Skriv ett svar eller lägg till ett foto eller röstmeddelande.",
   photoCount: "Foton: {n}",
   ended: "Den här förfrågan är avslutad.",
+  estimate: "Din kostnadsuppskattning",
+  estimateNote: "Ett första prisintervall, inklusive IVA. Det slutliga priset kommer i offerten när vi har sett jobbet.",
+  notes: "Vad den bygger på",
+  bookVisit: "Boka besök eller videosamtal",
+  atHome: "Besök hemma",
+  byVideo: "Videosamtal",
+  wishSent: "Tack. {name} föreslår tider här.",
+  declineText: "Tack för din förfrågan. Tyvärr kan {name} inte ta det här jobbet.",
 };
 
 const fi: RequestTexts = {
@@ -437,6 +469,14 @@ const fi: RequestTexts = {
   errAnswer: "Kirjoita vastaus tai lisää kuva tai ääniviesti.",
   photoCount: "Kuvia: {n}",
   ended: "Tämä pyyntö on suljettu.",
+  estimate: "Kustannusarviosi",
+  estimateNote: "Alustava hintahaarukka, sisältää IVA-veron. Lopullinen hinta tulee tarjoukseen, kun olemme nähneet kohteen.",
+  notes: "Mihin arvio perustuu",
+  bookVisit: "Varaa käynti tai videopuhelu",
+  atHome: "Käynti kotona",
+  byVideo: "Videopuhelu",
+  wishSent: "Kiitos. {name} ehdottaa sinulle aikoja tällä sivulla.",
+  declineText: "Kiitos pyynnöstäsi. Valitettavasti {name} ei voi ottaa tätä työtä.",
 };
 
 const fr: RequestTexts = {
@@ -524,6 +564,14 @@ const fr: RequestTexts = {
   errAnswer: "Écrivez une réponse, ou ajoutez une photo ou un message vocal.",
   photoCount: "Photos : {n}",
   ended: "Cette demande est close.",
+  estimate: "Votre estimation",
+  estimateNote: "Une première fourchette de prix, IVA comprise. Le prix final figurera dans votre devis, une fois les travaux vus.",
+  notes: "Sur quoi elle se base",
+  bookVisit: "Réserver une visite ou un appel vidéo",
+  atHome: "Visite à domicile",
+  byVideo: "Appel vidéo",
+  wishSent: "Merci. {name} vous proposera des horaires ici.",
+  declineText: "Merci pour votre demande. Malheureusement, {name} ne peut pas se charger de ces travaux.",
 };
 
 export const REQUEST_TEXTS: Record<Language, RequestTexts> = { es, en, de, sv, fi, fr };

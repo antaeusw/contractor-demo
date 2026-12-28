@@ -3,9 +3,12 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { brandMetadata, brandViewport } from "@/lib/brand-metadata";
 import { getContractor, type Language } from "@/lib/contractor";
+import type { Breakdown } from "@/lib/estimate";
 import { REQUEST_TEXTS } from "@/lib/request-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { BrandHeader, brandColours } from "../../brand-header";
+import { BookVisit } from "./book-visit";
+import { EstimateView } from "./estimate-view";
 import { Refresh } from "./refresh";
 import { ReplyForm } from "./reply-form";
 
@@ -30,11 +33,12 @@ async function loadEnquiry(slug: string, id: string) {
   const { data, error } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, status, processing, customers(language), contractors!inner(slug), messages(id, sender, original_text, customer_translation, photo_count, created_at)",
+      "id, status, processing, visit_wish, estimates(low, high, breakdown, created_at), customers(language), contractors!inner(slug), messages(id, sender, original_text, customer_translation, photo_count, created_at)",
     )
     .eq("id", id)
     .eq("contractors.slug", slug)
     .eq("messages.status", "sent")
+    .eq("estimates.status", "sent") // approved by the owner, or auto-send
     .order("created_at", { referencedTable: "messages" })
     .maybeSingle();
   if (error) throw error;
@@ -49,6 +53,8 @@ export default async function EnquiryPage({ params }: Props) {
   const { language } = enquiry.customers as unknown as { language: Language };
   const texts = REQUEST_TEXTS[language];
   const fill = (text: string) => text.replaceAll("{name}", () => contractor.name);
+  const estimate = [...enquiry.estimates].sort((a, b) => a.created_at.localeCompare(b.created_at)).at(-1);
+  const canBook = enquiry.status === "estimate_sent";
   const reading = enquiry.processing === "pending" || enquiry.processing === "working";
   const closed = enquiry.status === "declined" || enquiry.status === "closed";
   const asked = enquiry.messages.at(-1)?.sender !== "customer" && enquiry.messages.length > 0;
@@ -80,12 +86,23 @@ export default async function EnquiryPage({ params }: Props) {
           })}
         </ol>
 
+        {estimate && (
+          <EstimateView breakdown={estimate.breakdown as Breakdown} language={language}>
+            {canBook &&
+              (enquiry.visit_wish ? (
+                <p className="font-medium">{fill(texts.wishSent)}</p>
+              ) : (
+                <BookVisit slug={slug} enquiryId={enquiry.id} language={language} colours={brandColours(contractor)} />
+              ))}
+          </EstimateView>
+        )}
+
         {reading && <Refresh />}
         <p role="status" className="my-6 text-neutral-700">
-          {closed ? texts.ended : reading ? texts.reading : !asked && fill(texts.waiting)}
+          {closed ? texts.ended : reading ? texts.reading : !asked && !estimate && fill(texts.waiting)}
         </p>
         {!closed && (
-          <ReplyForm slug={slug} enquiryId={enquiry.id} language={language} colours={brandColours(contractor)} open={asked} />
+          <ReplyForm slug={slug} enquiryId={enquiry.id} language={language} colours={brandColours(contractor)} open={asked && !estimate} />
         )}
       </main>
     </>
