@@ -126,6 +126,7 @@ const en = {
   downloadPdf: "PDF copy",
   versionNumber: "Version {n}",
   notInvoice: "This is a quote, not an invoice.",
+  newsMessage: "Hello, this is {name}. There is news about your request here: {url}",
 };
 
 export type RequestTexts = typeof en;
@@ -256,6 +257,7 @@ const es: RequestTexts = {
   downloadPdf: "Copia en PDF",
   versionNumber: "Versión {n}",
   notInvoice: "Esto es un presupuesto, no una factura.",
+  newsMessage: "Hola, somos {name}. Hay novedades sobre tu solicitud aquí: {url}",
 };
 
 const de: RequestTexts = {
@@ -383,6 +385,7 @@ const de: RequestTexts = {
   downloadPdf: "PDF-Kopie",
   versionNumber: "Version {n}",
   notInvoice: "Dies ist ein Angebot, keine Rechnung.",
+  newsMessage: "Guten Tag, hier ist {name}. Es gibt Neuigkeiten zu Ihrer Anfrage: {url}",
 };
 
 const sv: RequestTexts = {
@@ -510,6 +513,7 @@ const sv: RequestTexts = {
   downloadPdf: "PDF-kopia",
   versionNumber: "Version {n}",
   notInvoice: "Detta är en offert, inte en faktura.",
+  newsMessage: "Hej, det här är {name}. Det finns nyheter om din förfrågan här: {url}",
 };
 
 const fi: RequestTexts = {
@@ -637,6 +641,7 @@ const fi: RequestTexts = {
   downloadPdf: "PDF-kopio",
   versionNumber: "Versio {n}",
   notInvoice: "Tämä on tarjous, ei lasku.",
+  newsMessage: "Hei, täällä {name}. Pyynnöstäsi on uutta täällä: {url}",
 };
 
 const fr: RequestTexts = {
@@ -764,6 +769,7 @@ const fr: RequestTexts = {
   downloadPdf: "Copie PDF",
   versionNumber: "Version {n}",
   notInvoice: "Ceci est un devis, pas une facture.",
+  newsMessage: "Bonjour, ici {name}. Il y a du nouveau pour votre demande ici : {url}",
 };
 
 export const REQUEST_TEXTS: Record<Language, RequestTexts> = { es, en, de, sv, fi, fr };

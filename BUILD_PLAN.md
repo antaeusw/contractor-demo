@@ -56,8 +56,8 @@ Done when: `npm run check:quote` still gives 321.71 and the same quote built in 
 Done when: an accepted quote shows Aceptado for the owner.
 
 ## 12. Owner replies and call notes
-- [ ] Owner replies typed or by voice note in any language (detect the language each time, nothing to switch; usually the owner's language); the customer sees it in their language on their enquiry page. Notifications for the demo: a pre-filled WhatsApp link (wa.me) the owner taps to send from their own WhatsApp.
-- [ ] "Después de una llamada" voice note: Claude proposes a new quote version with the change highlighted; the owner approves before the customer sees it.
+- [x] Owner replies typed or by voice note in any language (detect the language each time, nothing to switch; usually the owner's language); the customer sees it in their language on their enquiry page. Notifications for the demo: a pre-filled WhatsApp link (wa.me) the owner taps to send from their own WhatsApp.
+- [x] "Después de una llamada" voice note: Claude proposes a new quote version with the change highlighted; the owner approves before the customer sees it.
 Done when: a Spanish voice note and an English typed reply both reach a test customer in Swedish, and a call note changes a quote line after approval.
 
 ## 12b. Feedback loop for self-improvement
@@ -86,3 +86,4 @@ Done when: switching the owner language to English turns every owner page into E
 - Step 9: in Solicitudes, "TEST 8 Auto" should show the booked video call on 13 January at 16:00. After approving the estimate for "TEST 8 Brick", open its customer page, press "Book a visit or video call", then offer 3 times in Revisar and pick one on the customer page. (The owner side needs your login and has not been tested yet.)
 - Step 10: in Solicitudes, open a clear request, press "Presupuesto", record a visit note and press "Preparar presupuesto". Change a line, switch IVA to 10% and back, then "Aprobar y enviar" and open the customer page. (Your side needs your login: the buttons have not been tested yet.)
 - Step 11: on a customer quote page press the accept button, open "PDF copy", then check that Solicitudes shows "Aceptado" with the name and time. ("TEST 8 Auto" is already accepted.)
+- Step 12: in Solicitudes, answer a customer by voice, check the text and press "Enviar", then tap "Avisar al cliente": WhatsApp opens with a ready message (use your own number as the test customer). On a sent quote, record a note under "Después de una llamada", check the yellow box with the changes, then approve. (These buttons need your login and have not been tested yet.)

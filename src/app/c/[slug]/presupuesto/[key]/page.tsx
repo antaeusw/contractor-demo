@@ -37,7 +37,16 @@ export default async function CustomerQuotePage({ params }: Props) {
           <h1 className="text-2xl font-bold">{t.quote}</h1>
           {quote.title && <p className="text-lg">{quote.title}</p>}
         </div>
-        {quote.status === "superseded" && <p className="rounded-lg bg-amber-50 px-4 py-3">{t.quoteReplaced}</p>}
+        {quote.status === "superseded" && (
+          <p className="rounded-lg bg-amber-50 px-4 py-3">
+            {t.quoteReplaced}{" "}
+            {!quote.forClient && (
+              <a href={`/c/${slug}/solicitud/${quote.enquiry_id}`} className="font-semibold underline">
+                {t.seeRequest}
+              </a>
+            )}
+          </p>
+        )}
         {quote.expired && <p className="rounded-lg bg-amber-50 px-4 py-3">{t.quoteExpired}</p>}
 
         {quote.accepted_at && (

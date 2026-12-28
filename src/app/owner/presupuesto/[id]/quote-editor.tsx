@@ -5,6 +5,7 @@ import { lineNames, money } from "@/lib/money-texts";
 import type { OwnerTexts } from "@/lib/owner-texts";
 import { isOldPrice, sameText } from "@/lib/prices";
 import { quoteSchema, quoteTotals, type QuoteContent } from "@/lib/quote-content";
+import { quoteChanges } from "@/lib/quote-diff";
 import { approveQuote, saveQuote } from "./actions";
 
 export type BookItem = { name: string; unit: string; unit_price: number; price_date: string };
@@ -32,12 +33,14 @@ export function QuoteEditor({
   language,
   quoteId,
   content,
+  before,
   book,
 }: {
   t: OwnerTexts;
   language: string;
   quoteId: string;
   content: QuoteContent;
+  before: QuoteContent | null; // what the customer has now
   book: BookItem[];
 }) {
   const [materials, setMaterials] = useState<Material[]>(() =>
@@ -78,6 +81,7 @@ export function QuoteEditor({
     validUntil: texts.validUntil,
     remarks: content.remarks,
   });
+  const changes = before && parsed.success ? quoteChanges(before, parsed.data, t, (value) => money(value, language)) : null;
   const totals = parsed.success ? quoteTotals(parsed.data) : null;
 
   const change = (key: string, values: Partial<Material>) =>
@@ -132,6 +136,23 @@ export function QuoteEditor({
         <p className="rounded-lg bg-amber-50 px-4 py-3">
           <strong>{t.checkThis}:</strong> {content.remarks}
         </p>
+      )}
+      {changes && (
+        <section className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4">
+          <h3 className="font-semibold">{t.changes}</h3>
+          {changes.length === 0 && <p>{t.noChanges}</p>}
+          <ul className="flex flex-col gap-2">
+            {changes.map((item, index) => (
+              <li key={index} className="break-words">
+                <span className="font-medium">{item.label}</span>
+                <br />
+                {item.before === null ? `${t.added}: ` : <s className="text-neutral-600">{item.before}</s>}
+                {item.before !== null && " → "}
+                {item.after ?? t.removed}
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       <datalist id="price-book">
         {book.map(({ name }, index) => (

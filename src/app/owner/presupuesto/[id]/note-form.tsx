@@ -7,7 +7,7 @@ import type { OwnerTexts } from "@/lib/owner-texts";
 import { toJpeg } from "@/lib/photo";
 import type { RequestTexts } from "@/lib/request-texts";
 import { sendFile } from "@/lib/upload-file";
-import { draftFromNotes, saveNote, startNote } from "./actions";
+import { changeFromNotes, draftFromNotes, saveNote, startNote } from "./actions";
 
 type File = { kind: "photo" | "voice"; blob: Blob; extension: string };
 
@@ -60,7 +60,7 @@ export function NoteForm({
     setVoice(undefined);
     setPhotos([]);
     setStep("drafting");
-    const drafted = await draftFromNotes(enquiryId);
+    const drafted = await (kind === "call" ? changeFromNotes : draftFromNotes)(enquiryId);
     return drafted.ok ? "" : drafted.message;
   }
 
@@ -125,7 +125,7 @@ export function NoteForm({
         onClick={submit}
         className="min-h-14 rounded-lg bg-neutral-900 px-4 text-lg font-semibold text-white disabled:opacity-60"
       >
-        {step === "drafting" ? t.drafting : step ? t.working : t.draftQuote}
+        {step === "drafting" ? t.drafting : step ? t.working : kind === "call" ? t.changeNote : t.draftQuote}
       </button>
       <p role="status" className="text-red-700 empty:hidden">
         {message}

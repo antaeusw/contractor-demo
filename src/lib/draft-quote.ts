@@ -4,7 +4,7 @@ import { photos } from "./assess-enquiry";
 import { askClaude } from "./claude";
 import type { Language } from "./contractor";
 import { loadPriceBook } from "./price-book";
-import { quoteSchema, spanishDate, type QuoteContent } from "./quote-content";
+import { addHours, quoteSchema, spanishDate, workSchema, type QuoteContent } from "./quote-content";
 import { supabaseAdmin } from "./supabase-admin";
 import { AI_LANGUAGES } from "./translate";
 
@@ -21,7 +21,7 @@ const schema = z.object({
     }),
   ),
   setup_hours: z.number(),
-  labour_hours: z.number(),
+  work: workSchema,
   inclusions: z.array(z.string()),
   exclusions: z.array(z.string()),
   risks: z.array(z.string()),
@@ -37,9 +37,10 @@ You get the service with its usual hours, the contractor's price book, the owner
 
 - The owner's notes count most. Then the conversation, then the usual values of the service.
 - materials: everything the job needs, with total quantities. Use the price book item by number whenever one fits. For something not in the price book use item null; give a price only if the owner said it in a note, never guess one.
-- labour_hours: total hours. If the owner does not say, units x usual hours per unit. setup_hours: what the owner says, otherwise the usual setup hours.
+- work: the labour, without setup and cleaning. When the owner says the hours, use exactly those: units 1 and the hours said. If not, the number of units and the usual hours per unit. setup_hours: what the owner says, otherwise the usual setup hours.
 - inclusions and exclusions: 2 to 6 short points each that fit this job. Take the contractor's usual ones only when they fit.
 - risks: 1 to 4 short points on what could change the price or the time in this job.
+- remarks: never repeat hours or totals there; the app shows them.
 - Do not put prices, names, phone numbers or addresses in any text.
 - Write every text in ${owner}, except price book names, which you copy.
 
@@ -59,7 +60,7 @@ async function loadJob(contractorId: string, enquiryId: string) {
   const { data, error } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, status, floor, has_lift, parking_nearby, media_paths, contractors(id, owner_language, hourly_rate, ohp_percent, materials_handling_percent, default_iva_percent, deposit_percent, typical_inclusions, typical_exclusions), service_templates(name, unit, setup_cleanup_hours, labour_hours_per_unit), messages(sender, status, original_text, created_at), notes(kind, body, media_paths, created_at), estimates(status, breakdown, created_at), quotes(id, version, status)",
+      "id, status, floor, has_lift, parking_nearby, media_paths, contractors(id, owner_language, hourly_rate, ohp_percent, materials_handling_percent, default_iva_percent, deposit_percent, typical_inclusions, typical_exclusions), service_templates(name, unit, setup_cleanup_hours, labour_hours_per_unit), messages(sender, status, original_text, created_at), notes(kind, body, media_paths, created_at), estimates(status, breakdown, created_at), quotes(id, version, status, content)",
     )
     .eq("id", enquiryId)
     .eq("contractor_id", contractorId)
@@ -121,11 +122,12 @@ async function saveDraft(job: Job, content: QuoteContent, ai: boolean) {
   return saved.data.id as string;
 }
 
-// A quote with only the contractor's own rates. Null if the job is no longer open.
+// The quote the customer has, to edit by hand, or one with only the contractor's rates. Null if the job is no longer open.
 export async function startEmptyQuote(contractorId: string, enquiryId: string) {
   const job = await loadJob(contractorId, enquiryId);
   if (!job || job.quotes.some(({ status }) => status === "draft")) return null;
-  return saveDraft(job, emptyContent(job), false);
+  const sent = job.quotes.find(({ status }) => status === "sent");
+  return saveDraft(job, sent ? { ...quoteSchema.parse(sent.content), remarks: "" } : emptyContent(job), false);
 }
 
 // Writes the draft from everything known about the job. Null if it is no longer open.
@@ -177,6 +179,7 @@ export async function draftQuote(contractorId: string, enquiryId: string) {
     tooLongMessage: "La nota es demasiado larga.",
   });
 
+  const work = addHours(answer.work, contractor.owner_language);
   const clean = (texts: string[]) => texts.map((text) => text.trim()).filter(Boolean);
   const content = quoteSchema.parse({
     ...emptyContent(job),
@@ -202,14 +205,14 @@ export async function draftQuote(contractorId: string, enquiryId: string) {
       };
     }),
     setupHours: answer.setup_hours,
-    labourHours: answer.labour_hours,
+    labourHours: work.hours,
     inclusions: clean(answer.inclusions),
     exclusions: clean(answer.exclusions),
     risks: clean(answer.risks),
     ...(answer.valid_days && answer.valid_days > 0 && { validUntil: spanishDate(Math.min(answer.valid_days, 365)) }),
     ...(answer.deposit_percent !== null && { depositPercent: answer.deposit_percent }),
     depositTerms: answer.deposit_terms?.trim() ?? "",
-    remarks: answer.remarks.trim(),
+    remarks: [answer.remarks.trim(), work.explained && `(${work.explained})`].filter(Boolean).join(" "),
   });
   return saveDraft(job, content, true);
 }

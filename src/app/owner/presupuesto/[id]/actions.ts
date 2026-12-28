@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { changeQuote } from "@/lib/change-quote";
 import type { Language } from "@/lib/contractor";
 import { draftQuote, startEmptyQuote } from "@/lib/draft-quote";
 import { mediaType } from "@/lib/enquiry";
@@ -86,6 +87,16 @@ export async function draftFromNotes(enquiryId: string) {
   return runForOwner(async () => {
     const { contractor, t, id } = await findJob(enquiryId);
     if (!(await draftQuote(contractor.id, id))) throw new OwnerError(t.errGone);
+    revalidatePath("/owner", "layout");
+    return null;
+  });
+}
+
+// After a call: a new version of the quote the customer already has.
+export async function changeFromNotes(enquiryId: string) {
+  return runForOwner(async () => {
+    const { contractor, t, id } = await findJob(enquiryId);
+    if (!(await changeQuote(contractor.id, id))) throw new OwnerError(t.errGone);
     revalidatePath("/owner", "layout");
     return null;
   });

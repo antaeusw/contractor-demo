@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { getOwnerContractor } from "@/lib/owner-auth";
+import type { Language } from "@/lib/contractor";
+import { notifyLink } from "@/lib/notify-link";
 import { ownerTexts, statusText, type OwnerTexts } from "@/lib/owner-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { Visit } from "@/lib/visit";
 import { OfferVisit } from "../offer-visit";
 import { ContactMode } from "./contact-mode";
+import { REQUEST_TEXTS } from "@/lib/request-texts";
 import { ReadAgain } from "./read-again";
+import { ReplyBox } from "./reply-box";
 
 export const metadata: Metadata = {
   title: "Solicitudes",
@@ -99,9 +103,10 @@ const showWhen = (date: string) =>
 const yesNo = (value: boolean | null) => (value === null ? null : value ? "Sí" : "No");
 
 export default async function EnquiriesPage() {
-  const { id, slug, owner_language } = await getOwnerContractor();
+  const { id, slug, name, owner_language } = await getOwnerContractor();
   const t = ownerTexts(owner_language);
   const { enquiries, total } = await loadEnquiries(id);
+  const notify = await Promise.all(enquiries.map((enquiry) => notifyLink({ name, slug }, enquiry.customer, enquiry.id)));
 
   return (
     <main className="mx-auto w-full max-w-2xl p-5 pb-16">
@@ -173,6 +178,15 @@ export default async function EnquiriesPage() {
                     </div>
                   ))}
 
+                  <ReplyBox t={t} media={REQUEST_TEXTS[owner_language as Language]} enquiryId={enquiry.id} />
+                  <a
+                    href={notify[index]}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex min-h-12 items-center justify-center rounded-lg border border-neutral-400 px-4 font-semibold"
+                  >
+                    {t.notify}
+                  </a>
                   {enquiry.quotes.map((quote) => (
                     <p key={quote.accepted_at} className="rounded-lg bg-green-50 px-4 py-3 font-semibold">
                       {t.statusAccepted}: {quote.accepted_by}, {showWhen(quote.accepted_at)}

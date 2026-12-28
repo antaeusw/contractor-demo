@@ -50,3 +50,23 @@ export const quoteTotals = (content: QuoteContent) =>
 // Today in Spain, plus a number of days, as YYYY-MM-DD.
 export const spanishDate = (days = 0) =>
   new Date(Date.now() + days * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Madrid" });
+
+// The AI lists the work; the adding up happens here, because it makes mistakes with sums.
+export const workSchema = z
+  .array(
+    z.object({
+      task: z.string().describe("A few words, in the owner's language"),
+      units: z.number().describe("How many, or 1 for a job counted as a whole"),
+      hours_per_unit: z.number(),
+    }),
+  )
+  .describe("The labour, one line per kind of work. Never a total");
+
+export function addHours(work: z.infer<typeof workSchema>, language: string) {
+  const show = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 2 });
+  const parts = work.map(({ task, units, hours_per_unit }) => ({ task, hours: units * hours_per_unit }));
+  return {
+    hours: Number(parts.reduce((total, { hours }) => total + hours, 0).toFixed(2)),
+    explained: parts.map(({ task, hours }) => `${task}: ${show(hours)} h`).join(" + "),
+  };
+}

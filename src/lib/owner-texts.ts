@@ -111,6 +111,17 @@ const es = {
   errQuote: "Revisa los datos: falta algún número o texto.",
   errPrice: "Falta el precio de algún material.",
   errValid: "La fecha de validez ya ha pasado.",
+  reply: "Responder al cliente",
+  replySent: "Enviado. Avisa al cliente por WhatsApp.",
+  listening: "Escuchando la nota de voz...",
+  notify: "Avisar al cliente",
+  afterCall: "Después de una llamada",
+  changeNote: "Preparar el cambio",
+  changes: "Cambios respecto a lo que tiene el cliente",
+  noChanges: "Todavía no hay cambios.",
+  removed: "Quitado",
+  added: "Nuevo",
+  editAgain: "Editar una versión nueva a mano",
 };
 export type OwnerTexts = typeof es;
 
@@ -224,6 +235,17 @@ const en: OwnerTexts = {
   errQuote: "Check the details: a number or text is missing.",
   errPrice: "A material has no price yet.",
   errValid: "The validity date has already passed.",
+  reply: "Reply to the customer",
+  replySent: "Sent. Let the customer know by WhatsApp.",
+  listening: "Listening to the voice note...",
+  notify: "Notify the customer",
+  afterCall: "After a call",
+  changeNote: "Prepare the change",
+  changes: "Changes from what the customer has",
+  noChanges: "No changes yet.",
+  removed: "Removed",
+  added: "New",
+  editAgain: "Edit a new version by hand",
 };
 
 const de: OwnerTexts = {
@@ -336,6 +358,17 @@ const de: OwnerTexts = {
   errQuote: "Prüfen Sie die Angaben: Eine Zahl oder ein Text fehlt.",
   errPrice: "Bei einem Material fehlt der Preis.",
   errValid: "Das Gültigkeitsdatum ist schon vorbei.",
+  reply: "Dem Kunden antworten",
+  replySent: "Gesendet. Informieren Sie den Kunden per WhatsApp.",
+  listening: "Die Sprachnotiz wird angehört...",
+  notify: "Kunden benachrichtigen",
+  afterCall: "Nach einem Anruf",
+  changeNote: "Änderung vorbereiten",
+  changes: "Änderungen gegenüber dem Angebot des Kunden",
+  noChanges: "Noch keine Änderungen.",
+  removed: "Entfernt",
+  added: "Neu",
+  editAgain: "Neue Version von Hand bearbeiten",
 };
 
 const sv: OwnerTexts = {
@@ -448,6 +481,17 @@ const sv: OwnerTexts = {
   errQuote: "Kontrollera uppgifterna: ett tal eller en text saknas.",
   errPrice: "Ett material saknar pris.",
   errValid: "Giltighetsdatumet har redan passerat.",
+  reply: "Svara kunden",
+  replySent: "Skickat. Meddela kunden via WhatsApp.",
+  listening: "Lyssnar på röstmeddelandet...",
+  notify: "Meddela kunden",
+  afterCall: "Efter ett samtal",
+  changeNote: "Förbered ändringen",
+  changes: "Ändringar jämfört med det kunden har",
+  noChanges: "Inga ändringar ännu.",
+  removed: "Borttaget",
+  added: "Nytt",
+  editAgain: "Redigera en ny version för hand",
 };
 
 const fi: OwnerTexts = {
@@ -560,6 +604,17 @@ const fi: OwnerTexts = {
   errQuote: "Tarkista tiedot: luku tai teksti puuttuu.",
   errPrice: "Jonkin materiaalin hinta puuttuu.",
   errValid: "Voimassaolopäivä on jo mennyt.",
+  reply: "Vastaa asiakkaalle",
+  replySent: "Lähetetty. Ilmoita asiakkaalle WhatsAppilla.",
+  listening: "Kuunnellaan ääniviestiä...",
+  notify: "Ilmoita asiakkaalle",
+  afterCall: "Puhelun jälkeen",
+  changeNote: "Valmistele muutos",
+  changes: "Muutokset asiakkaan versioon",
+  noChanges: "Ei vielä muutoksia.",
+  removed: "Poistettu",
+  added: "Uusi",
+  editAgain: "Muokkaa uutta versiota käsin",
 };
 
 const fr: OwnerTexts = {
@@ -672,6 +727,17 @@ const fr: OwnerTexts = {
   errQuote: "Vérifiez les données : il manque un nombre ou un texte.",
   errPrice: "Il manque le prix d'un matériau.",
   errValid: "La date de validité est déjà passée.",
+  reply: "Répondre au client",
+  replySent: "Envoyé. Prévenez le client par WhatsApp.",
+  listening: "Écoute du message vocal...",
+  notify: "Prévenir le client",
+  afterCall: "Après un appel",
+  changeNote: "Préparer la modification",
+  changes: "Changements par rapport à la version du client",
+  noChanges: "Aucun changement pour l'instant.",
+  removed: "Retiré",
+  added: "Nouveau",
+  editAgain: "Modifier une nouvelle version à la main",
 };
 
 const ALL: Record<Language, OwnerTexts> = { es, en, de, sv, fi, fr };
