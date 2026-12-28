@@ -60,6 +60,19 @@ const es = {
   autoSend: "Enviar estimaciones sin revisar",
   autoSendHint: "Actívalo solo en trabajos sencillos. El aviso de privacidad dice que revisas cada estimación: cámbialo antes de activar esto con clientes reales.",
   saved: "Guardado.",
+  visitTitle: "Visita o videollamada",
+  offerTimes: "Ofrecer horas",
+  changeTimes: "Cambiar las horas",
+  timesHint: "Escribe 2 o 3 horas, en hora de España. El cliente elige una.",
+  time: "Hora",
+  visitKind: "Tipo",
+  homeVisit: "Visita en casa",
+  videoCall: "Videollamada",
+  sendTimes: "Enviar las horas",
+  timesOffered: "Horas ofrecidas, esperando al cliente",
+  visitBooked: "Reservado",
+  customerWants: "El cliente quiere",
+  errTimes: "Escribe 2 o 3 horas distintas que aún no hayan pasado.",
 };
 export type OwnerTexts = typeof es;
 
@@ -122,6 +135,19 @@ const en: OwnerTexts = {
   autoSend: "Send estimates without review",
   autoSendHint: "Only for simple jobs. The privacy note says you check every estimate: change it before using this with real customers.",
   saved: "Saved.",
+  visitTitle: "Visit or video call",
+  offerTimes: "Offer times",
+  changeTimes: "Change the times",
+  timesHint: "Enter 2 or 3 times, in Spanish time. The customer picks one.",
+  time: "Time",
+  visitKind: "Type",
+  homeVisit: "Home visit",
+  videoCall: "Video call",
+  sendTimes: "Send the times",
+  timesOffered: "Times offered, waiting for the customer",
+  visitBooked: "Booked",
+  customerWants: "The customer wants",
+  errTimes: "Enter 2 or 3 different times that are still to come.",
 };
 
 const de: OwnerTexts = {
@@ -183,6 +209,19 @@ const de: OwnerTexts = {
   autoSend: "Schätzungen ohne Prüfung senden",
   autoSendHint: "Nur für einfache Aufträge. Laut Datenschutzhinweis prüfen Sie jede Schätzung: Ändern Sie ihn, bevor Sie dies mit echten Kunden nutzen.",
   saved: "Gespeichert.",
+  visitTitle: "Besuch oder Videoanruf",
+  offerTimes: "Termine anbieten",
+  changeTimes: "Termine ändern",
+  timesHint: "Geben Sie 2 oder 3 Termine in spanischer Zeit ein. Der Kunde wählt einen.",
+  time: "Termin",
+  visitKind: "Art",
+  homeVisit: "Besuch vor Ort",
+  videoCall: "Videoanruf",
+  sendTimes: "Termine senden",
+  timesOffered: "Termine angeboten, Kunde wählt noch",
+  visitBooked: "Gebucht",
+  customerWants: "Der Kunde möchte",
+  errTimes: "Geben Sie 2 oder 3 verschiedene Termine in der Zukunft ein.",
 };
 
 const sv: OwnerTexts = {
@@ -244,6 +283,19 @@ const sv: OwnerTexts = {
   autoSend: "Skicka uppskattningar utan granskning",
   autoSendHint: "Bara för enkla jobb. Integritetstexten säger att du kontrollerar varje uppskattning: ändra den innan du använder detta med riktiga kunder.",
   saved: "Sparat.",
+  visitTitle: "Besök eller videosamtal",
+  offerTimes: "Föreslå tider",
+  changeTimes: "Ändra tiderna",
+  timesHint: "Ange 2 eller 3 tider i spansk tid. Kunden väljer en.",
+  time: "Tid",
+  visitKind: "Typ",
+  homeVisit: "Hembesök",
+  videoCall: "Videosamtal",
+  sendTimes: "Skicka tiderna",
+  timesOffered: "Tider föreslagna, väntar på kunden",
+  visitBooked: "Bokat",
+  customerWants: "Kunden vill ha",
+  errTimes: "Ange 2 eller 3 olika tider som inte har passerat.",
 };
 
 const fi: OwnerTexts = {
@@ -305,6 +357,19 @@ const fi: OwnerTexts = {
   autoSend: "Lähetä arviot tarkistamatta",
   autoSendHint: "Vain yksinkertaisiin töihin. Tietosuojatekstin mukaan tarkistat jokaisen arvion: muuta sitä ennen käyttöä oikeiden asiakkaiden kanssa.",
   saved: "Tallennettu.",
+  visitTitle: "Käynti tai videopuhelu",
+  offerTimes: "Ehdota aikoja",
+  changeTimes: "Muuta aikoja",
+  timesHint: "Anna 2 tai 3 aikaa Espanjan aikaa. Asiakas valitsee yhden.",
+  time: "Aika",
+  visitKind: "Tyyppi",
+  homeVisit: "Kotikäynti",
+  videoCall: "Videopuhelu",
+  sendTimes: "Lähetä ajat",
+  timesOffered: "Ajat ehdotettu, odotetaan asiakasta",
+  visitBooked: "Varattu",
+  customerWants: "Asiakas haluaa",
+  errTimes: "Anna 2 tai 3 eri aikaa, jotka eivät ole vielä menneet.",
 };
 
 const fr: OwnerTexts = {
@@ -366,6 +431,19 @@ const fr: OwnerTexts = {
   autoSend: "Envoyer les estimations sans vérification",
   autoSendHint: "Seulement pour des travaux simples. La note de confidentialité dit que vous vérifiez chaque estimation : modifiez-la avant d'utiliser ceci avec de vrais clients.",
   saved: "Enregistré.",
+  visitTitle: "Visite ou appel vidéo",
+  offerTimes: "Proposer des horaires",
+  changeTimes: "Modifier les horaires",
+  timesHint: "Indiquez 2 ou 3 horaires, heure d'Espagne. Le client en choisit un.",
+  time: "Horaire",
+  visitKind: "Type",
+  homeVisit: "Visite à domicile",
+  videoCall: "Appel vidéo",
+  sendTimes: "Envoyer les horaires",
+  timesOffered: "Horaires proposés, en attente du client",
+  visitBooked: "Réservé",
+  customerWants: "Le client souhaite",
+  errTimes: "Indiquez 2 ou 3 horaires différents et à venir.",
 };
 
 const ALL: Record<Language, OwnerTexts> = { es, en, de, sv, fi, fr };

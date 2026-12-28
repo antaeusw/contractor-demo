@@ -156,7 +156,12 @@ export async function approveEstimate(estimateId: string, numbers: EstimateNumbe
       .select("id");
     if (sent.error) throw sent.error;
     if (!sent.data.length) throw new OwnerError(t.errGone);
-    const { error } = await db.from("enquiries").update({ status: "estimate_sent" }).eq("id", estimate.enquiry_id);
+    // A visit may already be booked: keep that status.
+    const { error } = await db
+      .from("enquiries")
+      .update({ status: "estimate_sent" })
+      .eq("id", estimate.enquiry_id)
+      .eq("status", "estimating");
     if (error) throw error;
     await logOwner(contractor.id, estimate.enquiry_id, "estimate_approved", { low, high });
     revalidatePath("/owner", "layout");

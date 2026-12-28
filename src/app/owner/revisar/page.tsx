@@ -3,6 +3,7 @@ import type { Breakdown } from "@/lib/estimate";
 import { getOwnerContractor } from "@/lib/owner-auth";
 import { ownerTexts } from "@/lib/owner-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { OfferVisit } from "../offer-visit";
 import { DraftCard } from "./draft-card";
 import { EstimateCard } from "./estimate-card";
 
@@ -31,7 +32,17 @@ export default async function ReviewPage() {
     .eq("enquiries.contractor_id", contractor.id)
     .order("created_at");
   if (estimates.error) throw estimates.error;
-  const count = data.length + estimates.data.length;
+  // Customers who want a visit, or need one before any price, and have no times yet.
+  const visits = await supabaseAdmin()
+    .from("enquiries")
+    .select("id, triage_reason, visit_wish, customers(name), visits(id)")
+    .eq("contractor_id", contractor.id)
+    .neq("visits.status", "replaced")
+    .or("and(status.eq.estimate_sent,visit_wish.not.is.null),and(status.eq.estimating,triage.eq.needs_visit)")
+    .order("created_at");
+  if (visits.error) throw visits.error;
+  const waiting = visits.data.filter((enquiry) => enquiry.visits.length === 0);
+  const count = data.length + estimates.data.length + waiting.length;
 
   return (
     <main lang={contractor.owner_language} className="mx-auto w-full max-w-2xl p-5 pb-16">
@@ -58,6 +69,24 @@ export default async function ReviewPage() {
             </li>
           );
         })}
+        {waiting.map((enquiry) => (
+          <li key={enquiry.id} className="rounded-xl border border-neutral-300 p-4">
+            <h2 className="text-lg font-semibold break-words">
+              {(enquiry.customers as unknown as { name: string }).name}
+            </h2>
+            <p className="mb-3 font-medium">{t.visitTitle}</p>
+            {enquiry.triage_reason && (
+              <p className="mb-3 rounded-lg bg-neutral-100 px-4 py-3">{enquiry.triage_reason}</p>
+            )}
+            <OfferVisit
+              t={t}
+              language={contractor.owner_language}
+              enquiryId={enquiry.id}
+              wish={enquiry.visit_wish}
+              visit={null}
+            />
+          </li>
+        ))}
         {data.map((draft) => {
           const enquiry = draft.enquiries as unknown as { triage_reason: string | null; customers: { name: string } };
           return (

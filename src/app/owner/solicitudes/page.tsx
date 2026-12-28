@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { getOwnerContractor } from "@/lib/owner-auth";
 import { ownerTexts, statusText, type OwnerTexts } from "@/lib/owner-texts";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import type { Visit } from "@/lib/visit";
+import { OfferVisit } from "../offer-visit";
 import { ContactMode } from "./contact-mode";
 import { ReadAgain } from "./read-again";
 
@@ -15,6 +17,7 @@ export const instant = false;
 export const maxDuration = 300;
 
 const MAX = 30;
+const CAN_VISIT = ["estimating", "estimate_sent", "visit_booked"];
 const LINK_SECONDS = 60 * 60;
 const LANGUAGES: Record<string, string> = {
   es: "Español",
@@ -43,10 +46,11 @@ async function loadEnquiries(contractorId: string) {
   const { data, error, count } = await supabaseAdmin()
     .from("enquiries")
     .select(
-      "id, created_at, processing, status, triage, triage_reason, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, customers(id, contact_mode, name, phone, email, language, type), messages(id, sender, status, source, original_text, original_language, owner_translation, owner_translation_language, created_at)",
+      "id, created_at, processing, status, triage, triage_reason, location, latitude, longitude, floor, has_lift, parking_nearby, unloading_notes, gated_community, access_notes, media_paths, visit_wish, visits(id, kind, status, slots, chosen), customers(id, contact_mode, name, phone, email, language, type), messages(id, sender, status, source, original_text, original_language, owner_translation, owner_translation_language, created_at)",
       { count: "exact" },
     )
     .eq("contractor_id", contractorId)
+    .neq("visits.status", "replaced")
     .order("created_at", { ascending: false })
     .limit(MAX);
   if (error) throw error;
@@ -166,6 +170,18 @@ export default async function EnquiriesPage() {
                     </div>
                   ))}
 
+                  {CAN_VISIT.includes(enquiry.status) && (
+                    <section>
+                      <h2 className="mb-2 font-medium">{t.visitTitle}</h2>
+                      <OfferVisit
+                        t={t}
+                        language={owner_language}
+                        enquiryId={enquiry.id}
+                        wish={enquiry.visit_wish}
+                        visit={(enquiry.visits[0] as Visit | undefined) ?? null}
+                      />
+                    </section>
+                  )}
                   <ContactMode t={t} customerId={customer.id} mode={customer.contact_mode} />
                   <a href={`/c/${slug}/solicitud/${enquiry.id}`} target="_blank" className="py-2 underline">
                     {t.customerPage}

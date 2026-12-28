@@ -211,6 +211,23 @@ export async function askForVisit(slug: string, requestId: string, wish: string)
   });
 }
 
+// The customer picks one of the times the owner offered.
+export async function pickVisit(slug: string, requestId: string, visitId: string, slot: string) {
+  return run(async () => {
+    await limit(`reply:${await visitor()}`, 30, 60);
+    const { id, contractorId } = await findOpenEnquiry(slug, requestId);
+    const { data, error } = await supabaseAdmin().rpc("book_visit", {
+      p_enquiry: id,
+      p_contractor: contractorId,
+      p_visit: z.uuid().parse(visitId),
+      p_slot: z.iso.datetime({ offset: true }).parse(slot),
+    });
+    if (error) throw error;
+    if (data !== true) throw new RequestError("errSlot");
+    return null;
+  });
+}
+
 // Only files from this request that really arrived, within the size limits.
 async function checkFiles(folder: string, paths: string[]) {
   if (paths.length === 0) return [];

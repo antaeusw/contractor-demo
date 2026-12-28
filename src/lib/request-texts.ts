@@ -94,6 +94,12 @@ const en = {
   byVideo: "Video call",
   wishSent: "Thank you. {name} will offer you some times here.",
   declineText: "Thank you for your request. Unfortunately {name} cannot take on this job.",
+  chooseTime: "Choose a time",
+  spanishTime: "Times are in Spanish time.",
+  noTimeFits: "If none suits you, write to us below.",
+  bookTime: "Book this time",
+  booked: "Your booking",
+  errSlot: "This time is no longer available. Please choose from the times shown now.",
 };
 
 export type RequestTexts = typeof en;
@@ -192,6 +198,12 @@ const es: RequestTexts = {
   byVideo: "Videollamada",
   wishSent: "Gracias. {name} te propondrá aquí varias horas.",
   declineText: "Gracias por tu solicitud. Lamentablemente, {name} no puede encargarse de este trabajo.",
+  chooseTime: "Elige una hora",
+  spanishTime: "Hora de España.",
+  noTimeFits: "Si ninguna te va bien, escríbenos abajo.",
+  bookTime: "Reservar esta hora",
+  booked: "Tu reserva",
+  errSlot: "Esta hora ya no está disponible. Elige entre las que ves ahora.",
 };
 
 const de: RequestTexts = {
@@ -287,6 +299,12 @@ const de: RequestTexts = {
   byVideo: "Videoanruf",
   wishSent: "Danke. {name} schlägt Ihnen hier Termine vor.",
   declineText: "Danke für Ihre Anfrage. Leider kann {name} diesen Auftrag nicht übernehmen.",
+  chooseTime: "Termin wählen",
+  spanishTime: "Alle Zeiten in spanischer Zeit.",
+  noTimeFits: "Wenn keiner passt, schreiben Sie uns unten.",
+  bookTime: "Diesen Termin buchen",
+  booked: "Ihr Termin",
+  errSlot: "Dieser Termin ist nicht mehr verfügbar. Bitte wählen Sie aus den jetzt gezeigten.",
 };
 
 const sv: RequestTexts = {
@@ -382,6 +400,12 @@ const sv: RequestTexts = {
   byVideo: "Videosamtal",
   wishSent: "Tack. {name} föreslår tider här.",
   declineText: "Tack för din förfrågan. Tyvärr kan {name} inte ta det här jobbet.",
+  chooseTime: "Välj en tid",
+  spanishTime: "Tiderna är i spansk tid.",
+  noTimeFits: "Skriv till oss nedan om ingen tid passar.",
+  bookTime: "Boka den här tiden",
+  booked: "Din bokning",
+  errSlot: "Tiden är inte längre ledig. Välj bland tiderna som visas nu.",
 };
 
 const fi: RequestTexts = {
@@ -477,6 +501,12 @@ const fi: RequestTexts = {
   byVideo: "Videopuhelu",
   wishSent: "Kiitos. {name} ehdottaa sinulle aikoja tällä sivulla.",
   declineText: "Kiitos pyynnöstäsi. Valitettavasti {name} ei voi ottaa tätä työtä.",
+  chooseTime: "Valitse aika",
+  spanishTime: "Ajat ovat Espanjan aikaa.",
+  noTimeFits: "Jos mikään ei sovi, kirjoita meille alla.",
+  bookTime: "Varaa tämä aika",
+  booked: "Varauksesi",
+  errSlot: "Aika ei ole enää vapaana. Valitse nyt näkyvistä ajoista.",
 };
 
 const fr: RequestTexts = {
@@ -572,6 +602,12 @@ const fr: RequestTexts = {
   byVideo: "Appel vidéo",
   wishSent: "Merci. {name} vous proposera des horaires ici.",
   declineText: "Merci pour votre demande. Malheureusement, {name} ne peut pas se charger de ces travaux.",
+  chooseTime: "Choisissez un horaire",
+  spanishTime: "Heure d'Espagne.",
+  noTimeFits: "Si aucun ne vous convient, écrivez-nous ci-dessous.",
+  bookTime: "Réserver cet horaire",
+  booked: "Votre rendez-vous",
+  errSlot: "Cet horaire n'est plus disponible. Choisissez parmi ceux affichés maintenant.",
 };
 
 export const REQUEST_TEXTS: Record<Language, RequestTexts> = { es, en, de, sv, fi, fr };

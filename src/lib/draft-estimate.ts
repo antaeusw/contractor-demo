@@ -147,7 +147,7 @@ export async function draftEstimate(enquiryId: string) {
   });
   if (saved.error) throw saved.error;
   if (automatic) {
-    const { error: problem } = await db.from("enquiries").update({ status: "estimate_sent" }).eq("id", enquiry.id);
+    const { error: problem } = await db.from("enquiries").update({ status: "estimate_sent" }).eq("id", enquiry.id).eq("status", "estimating");
     if (problem) throw problem;
   }
   const logged = await db.from("events").insert({

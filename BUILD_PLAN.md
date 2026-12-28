@@ -42,7 +42,7 @@ Done when: 3 sample requests get sensible questions; for an "owner only" custome
 Done when: an estimate you approve appears in German on the customer page with the booking button.
 
 ## 9. Visit booking
-- [ ] Owner offers 2 or 3 time slots by hand (visit or video call); customer picks one; both sides see the booking. No calendar integration.
+- [x] Owner offers 2 or 3 time slots by hand (visit or video call); customer picks one; both sides see the booking. No calendar integration.
 Done when: the booking shows on both sides.
 
 ## 10. Visit notes to open-book quote
@@ -83,3 +83,4 @@ Done when: switching the owner language to English turns every owner page into E
 - Step 6b: open the request form, switch through the languages and check the new privacy note above the consent box.
 - Step 7: in Revisar, open "TEST 7 Stammkunde" and send the questions, then open "TEST 7 hors sujet", add a referral and press "Rechazar y enviar". In Solicitudes, use "Ver la página del cliente" on each to check that the customer now sees them. Also send a vague made-up request yourself and answer the questions on the customer page.
 - Step 8: in Revisar, open the estimate for "TEST 8 Brick", press "Editar", change a number, then "Aprobar y enviar". In Solicitudes, "Ver la página del cliente" should show the price range and the button "Book a visit or video call". Reject the one for "TEST 7 clear" with a referral. (These buttons need your login and have not been tested yet.)
+- Step 9: in Solicitudes, "TEST 8 Auto" should show the booked video call on 13 January at 16:00. After approving the estimate for "TEST 8 Brick", open its customer page, press "Book a visit or video call", then offer 3 times in Revisar and pick one on the customer page. (The owner side needs your login and has not been tested yet.)

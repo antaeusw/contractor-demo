@@ -124,6 +124,7 @@ export async function assessEnquiry(enquiryId: string, runStarted: string) {
     .eq("id", enquiry.id)
     .eq("assess_needed", true)
     .eq("processing", "working")
+    .eq("status", enquiry.status) // a visit may have been booked meanwhile
     .eq("processing_started_at", runStarted)
     .select("id");
   if (claimed.error) throw claimed.error;
