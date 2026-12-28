@@ -6,11 +6,10 @@ import { supabaseAdmin } from "./supabase-admin";
 
 // Safe to show the owner. The message is a name from owner-texts.ts, or a finished text.
 export class OwnerError extends Error {
-  constructor(
-    message: string,
-    readonly values: Record<string, string | number> = {},
-  ) {
+  values: Record<string, string | number>;
+  constructor(message: string, values: Record<string, string | number> = {}) {
     super(message);
+    this.values = values;
   }
 }
 
